@@ -18,8 +18,24 @@
 .colors {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 6px;
   font-size: 14px;
+}
+.colors > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f3f7;
+}
+.colors > .low {
+  background: var(--low-soft);
+  color: var(--low);
+}
+.qty {
+  margin-inline-end: 6px;
+  font-size: 18px;
 }
 .row-actions {
   display: flex;

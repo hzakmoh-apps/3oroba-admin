@@ -5,7 +5,7 @@
   </div>
 } @else {
   <form class="page" (submit)="save($event)" novalidate>
-    <div class="page-title">
+    <div class="page-title bar">
       <div>
         <h1>{{ old() ? 'تعديل: ' + old()!.name : 'إضافة صنف' }}</h1>
         <p class="muted">الكرتونة لون واحد، جوز من كل مقاس</p>
@@ -145,7 +145,7 @@
 
       <div class="page">
         <section class="card">
-          <div class="card-head"><h2>السعر</h2></div>
+          <div class="card-head"><h2>السعر والكرتونة</h2></div>
           <div class="card-body">
             <div class="field">
               <label for="price">سعر الجوز (جنيه)</label>
@@ -160,24 +160,27 @@
               />
               <app-error [field]="f.pairPrice" />
             </div>
-            <div class="note">
-              سعر الكرتونة ({{ pairs }} جوز)
+            <div class="carton">
+              <div class="piles">
+                @for (v of f.variants().value(); track v.color) {
+                  <app-stack [color]="v.color" [qty]="3" />
+                } @empty {
+                  <app-stack color="" [qty]="0" />
+                }
+              </div>
+              <span>سعر الكرتونة ({{ pairs }} جوز)</span>
               <div class="big" aria-live="polite">{{ cartonPrice() }}</div>
+              @if (sizeList().length) {
+                <ul aria-label="جوز واحد من كل مقاس">
+                  @for (s of sizeList(); track s) {
+                    <li>{{ s }}</li>
+                  }
+                </ul>
+                <span>جوز واحد من كل مقاس</span>
+              }
             </div>
           </div>
         </section>
-        @if (sizeList().length) {
-          <section class="card">
-            <div class="card-head"><h2>محتوى الكرتونة</h2></div>
-            <div class="card-body sizes">
-              @for (s of sizeList(); track s) {
-                <div>
-                  <b>{{ s }}</b><small class="muted">1 جوز</small>
-                </div>
-              }
-            </div>
-          </section>
-        }
         <section class="card">
           <div class="card-head"><h2>تنبيه النقص</h2></div>
           <div class="card-body">

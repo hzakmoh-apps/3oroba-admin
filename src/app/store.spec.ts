@@ -18,26 +18,37 @@ describe('Store', () => {
     expect([store.total(), store.value(), store.low().length]).toEqual([198, 120925, 4]);
   });
 
+  it('has a sample history whose balances add up', () => {
+    const { items, moves } = store.data();
+    for (const { id, variants } of items)
+      for (const { color, qty: now } of variants) {
+        const own = moves.filter((m) => m.itemId === id && m.color === color);
+        own.forEach((m, n) => expect(m.left).toBe(n ? own[n - 1].left - own[n - 1].qty : now));
+      }
+  });
+
   it('adds repeated taps into one sale and undoes them together', () => {
+    const before = store.data().moves.length;
     store.sell(1, 'أسود');
     store.sell(1, 'أسود');
     expect(qty(1, 'أسود')).toBe(22);
-    expect(store.data().moves.length).toBe(7);
+    expect(store.data().moves.length).toBe(before + 1);
     expect(store.data().moves[0]).toMatchObject({ qty: -2, left: 22 });
     store.undo();
     expect(qty(1, 'أسود')).toBe(24);
-    expect(store.data().moves.length).toBe(6);
+    expect(store.data().moves.length).toBe(before);
     store.undo();
     expect(store.total()).toBe(198);
   });
 
   it('starts a new sale for another color or once undo has gone', () => {
+    const before = store.data().moves.length;
     store.sell(1, 'أسود');
     store.sell(1, 'بيج');
     vi.advanceTimersByTime(10_000);
     expect(store.toast()).toBeNull();
     store.sell(1, 'بيج');
-    expect(store.data().moves.length).toBe(9);
+    expect(store.data().moves.length).toBe(before + 3);
   });
 
   it('never goes below zero', () => {
@@ -70,7 +81,7 @@ describe('Store', () => {
       ['بيج', 18],
       ['وردي', 6],
     ]);
-    expect(store.data().moves.filter((m) => m.itemName === 'كارجو جديد').length).toBe(2);
+    expect(store.data().moves.filter((m) => m.itemName === 'كارجو جديد').length).toBe(4);
   });
 
   it('renames attributes everywhere and keeps the ones in use', () => {

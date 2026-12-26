@@ -21,3 +21,6 @@ Real accounts, roles, customers, invoices, several people sharing the same data.
 ## Approaches considered
 - **Angular with our own Metronic-like styles (chosen):** no license, full control over Arabic layout.
 - Buying Metronic: more ready-made parts, but a paid license and far more than this shop needs.
+
+## Visual idea: the stock shelf
+The login artwork shows the shop as piles of colored cartons. The admin uses the same drawing as information: each color's stock is a pile in that color, one box per carton, and selling lifts the top box off. On the dashboard, piles stand on shelves by category, and one box stands for more cartons when stock grows. On the stock page a pile shows at most 10 boxes and the number tells the rest. Yellow means below the alert limit.

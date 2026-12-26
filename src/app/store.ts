@@ -283,35 +283,40 @@ function sample(): Data {
     item(4, 'شراب بيبي', 'بيبي', '', '22–26', 90, { وردي: 15, أزرق: 12 }),
     item(5, 'بيبي نور', 'بيبي', 'نور', '22–26', 140, { أبيض: 9, وردي: 3 }),
   ];
-  const move = (
-    hoursAgo: number,
-    itemId: number,
-    color: string,
-    kind: MoveKind,
-    qty: number,
-  ): Move => {
-    const i = items[itemId - 1];
+  // Newest first: days ago, item, color, kind, cartons. Balances are worked out backwards from today.
+  const history: [number, number, string, MoveKind, number][] = [
+    [0, 3, 'أسود', 'out', -5],
+    [0, 1, 'أسود', 'out', -2],
+    [0, 1, 'بيج', 'in', 10],
+    [1, 5, 'وردي', 'out', -4],
+    [1, 2, 'أبيض', 'adj', -1],
+    [2, 1, 'وردي', 'out', -6],
+    [2, 4, 'أزرق', 'in', 12],
+    [3, 2, 'أسود', 'out', -9],
+    [4, 3, 'كحلي', 'out', -3],
+    [5, 1, 'أسود', 'out', -8],
+    [5, 5, 'أبيض', 'out', -3],
+    [6, 4, 'وردي', 'out', -5],
+  ];
+  const left = new Map(items.flatMap((i) => i.variants.map((v) => [i.id + v.color, v.qty])));
+  const moves = history.map(([days, itemId, color, kind, qty], n): Move => {
+    const key = itemId + color;
+    const after = left.get(key)!;
+    left.set(key, after - qty);
     return {
       itemId,
-      itemName: i.name,
+      itemName: items[itemId - 1].name,
       color,
       kind,
       qty,
-      left: i.variants.find((v) => v.color === color)!.qty,
-      at: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
+      left: after,
+      at: new Date(Date.now() - days * 86_400_000 - n * 60_000).toISOString(),
       note: '',
     };
-  };
+  });
   return {
     items,
-    moves: [
-      move(1, 3, 'أسود', 'out', -5),
-      move(3, 1, 'بيج', 'in', 10),
-      move(20, 5, 'وردي', 'out', -4),
-      move(24, 2, 'أبيض', 'adj', -1),
-      move(47, 1, 'وردي', 'out', -6),
-      move(50, 4, 'أزرق', 'in', 12),
-    ],
+    moves,
     categories: [{ name: 'بناتي' }, { name: 'رجالي' }, { name: 'بيبي' }],
     brands: [{ name: 'نور' }],
     sizes: [{ name: '22–26' }, { name: '32–36' }, { name: '42–46' }],

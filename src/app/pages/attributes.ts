@@ -1,12 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
-import { ltr } from '../format';
+import { itemsCount, ltr } from '../format';
 import { Attr, AttrKind, PAIRS, Store } from '../store';
-import { ColorName, FieldError, Icon, send } from '../ui';
+import { FieldError, Icon, Stack, send } from '../ui';
 
 @Component({
   selector: 'app-attr-list',
-  imports: [ColorName, FieldError, FormField, Icon],
+  imports: [FieldError, FormField, Icon, Stack],
   templateUrl: './attr-list.html',
   styleUrl: './attr-list.css',
 })
@@ -20,6 +20,7 @@ export class AttrList {
   protected readonly store = inject(Store);
   protected readonly pairs = PAIRS;
   protected readonly ltr = ltr;
+  protected readonly itemsCount = itemsCount;
   /** Name being edited, '' for a new one, null when the form is closed. */
   protected readonly editing = signal<string | null>(null);
   private readonly model = signal({ name: '', hex: '#1d5bd6', from: NaN });
