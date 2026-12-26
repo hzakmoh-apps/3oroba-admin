@@ -1,27 +1,95 @@
 <aside id="menu" [class.open]="menu()">
-  <div class="logo">
-    <span class="mark"><app-icon name="stock" [size]="24" /></span>
-    <span><b>العروبة</b>أحذية بالجملة</span>
+  <div class="brand">
+    <a routerLink="/" aria-label="العروبة، لوحة التحكم" (click)="menu.set(false)">
+      <span class="mark"><app-icon name="item" [size]="22" /></span>
+      <span class="text"><b>العروبة</b><small>أحذية بالجملة</small></span>
+    </a>
+    <button
+      type="button"
+      class="fold"
+      aria-controls="menu"
+      [attr.aria-expanded]="!rail()"
+      [attr.aria-label]="rail() ? 'توسيع القائمة' : 'تصغير القائمة'"
+      (click)="toggleRail()"
+    >
+      <app-icon name="panel" [size]="16" />
+    </button>
   </div>
+
   <nav aria-label="القائمة الرئيسية">
-    @for (n of nav; track n.path) {
-      <a
-        [routerLink]="n.path"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: n.path === '/' }"
-        (click)="menu.set(false)"
-        ><app-icon [name]="n.icon" />{{ n.label }}
-        @if (n.path === '/stock' && store.low().length; as low) {
-          <span class="badge">{{ low }}<span class="sr-only"> ألوان ناقصة</span></span>
+    <a
+      class="top"
+      routerLink="/"
+      title="لوحة التحكم"
+      [class.active]="here().path === '/'"
+      [attr.aria-current]="here().path === '/' ? 'page' : null"
+      (click)="menu.set(false)"
+      ><app-icon name="dashboard" /><span class="text">لوحة التحكم</span></a
+    >
+    <p class="heading"><span class="text">إدارة المحل</span></p>
+    @for (g of groups; track g.label; let n = $index) {
+      <button
+        type="button"
+        class="top"
+        [title]="g.label"
+        [class.inside]="here().group === g.label"
+        [attr.aria-expanded]="!closed().includes(g.label) && (!rail() || menu())"
+        [attr.aria-controls]="'nav-' + n"
+        (click)="toggleGroup(g.label)"
+      >
+        <app-icon [name]="g.icon" />
+        <span class="text">{{ g.label }}</span>
+        <app-icon class="text chevron" name="down" [size]="16" />
+        @if (n === 0 && store.low().length) {
+          <span class="alert"></span>
         }
-      </a>
+      </button>
+      <ul [id]="'nav-' + n" class="text" [hidden]="closed().includes(g.label)">
+        @for (l of g.links; track l.label) {
+          <li>
+            <a
+              [routerLink]="l.path"
+              [queryParams]="l.only ? { only: l.only } : null"
+              [fragment]="l.fragment"
+              [class.active]="isHere(l)"
+              [attr.aria-current]="isHere(l) ? 'page' : null"
+              (click)="menu.set(false)"
+              >{{ l.label }}
+              @if (l.only && store.low().length; as low) {
+                <span class="count">{{ low }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
     }
+    <a
+      class="top"
+      routerLink="/attributes"
+      title="الفئات والخصائص"
+      [class.active]="here().path === '/attributes'"
+      [attr.aria-current]="here().path === '/attributes' ? 'page' : null"
+      (click)="menu.set(false)"
+      ><app-icon name="tag" /><span class="text">الفئات والخصائص</span></a
+    >
   </nav>
-  <p class="saved">البيانات محفوظة على هذا المتصفح فقط</p>
-  <button type="button" class="logout" (click)="logout()">
-    <app-icon name="logout" />تسجيل الخروج
-  </button>
+
+  <div class="account">
+    <span class="face text" aria-hidden="true">{{ auth.user()?.charAt(0)?.toUpperCase() }}</span>
+    <span class="who text"
+      ><b dir="auto">{{ auth.user() }}</b
+      ><small class="muted">محفوظ على هذا المتصفح فقط</small></span
+    >
+    <button
+      type="button"
+      class="icon-btn"
+      title="تسجيل الخروج"
+      aria-label="تسجيل الخروج"
+      (click)="logout()"
+    >
+      <app-icon name="logout" />
+    </button>
+  </div>
 </aside>
 @if (menu()) {
   <div class="backdrop" (click)="menu.set(false)"></div>
@@ -39,7 +107,35 @@
     >
       <app-icon [name]="menu() ? 'close' : 'menu'" [size]="24" />
     </button>
-    <b>العروبة</b>
+    <p class="crumbs">
+      @if (here().group) {
+        <span>{{ here().group }}</span><app-icon name="down" [size]="14" />
+      }
+      <b>{{ here().label }}</b>
+    </p>
+    @if (here().path !== '/stock') {
+      <form role="search" (submit)="search($event, q)">
+        <app-icon name="search" [size]="18" />
+        <input
+          #q
+          class="input"
+          type="search"
+          aria-label="ابحث في المخزون"
+          placeholder="ابحث في المخزون"
+        />
+      </form>
+    }
+    <a
+      class="icon-btn bell"
+      routerLink="/stock"
+      [queryParams]="{ only: 'low' }"
+      [attr.aria-label]="'ألوان ناقصة: ' + store.low().length"
+      title="الألوان الناقصة"
+      ><app-icon name="bell" />
+      @if (store.low().length; as low) {
+        <span aria-hidden="true">{{ low }}</span>
+      }
+    </a>
   </header>
   <main>
     <router-outlet />

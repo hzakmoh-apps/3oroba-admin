@@ -15,7 +15,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   position: relative;
-  background: #eef1f5;
+  background: #fafafa;
   border: 1px dashed #9ca3af;
   border-radius: 10px;
   color: var(--muted);
@@ -51,18 +51,21 @@
 }
 .bar {
   position: sticky;
-  top: 0;
+  top: 70px;
   z-index: 2;
   margin: -12px 0;
   padding: 12px 0;
   background: var(--bg);
 }
 .carton {
-  padding: 20px;
-  border-radius: 12px;
-  background: var(--blue);
-  color: #fff;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafafa;
   font-size: 14px;
+}
+.carton .piles:empty {
+  display: none;
 }
 .carton .piles {
   display: flex;
@@ -71,8 +74,8 @@
   margin-bottom: 14px;
 }
 .big {
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 600;
   line-height: 1.35;
 }
 .carton ul {
@@ -86,9 +89,10 @@
 .carton li {
   padding: 6px 0;
   border-radius: 6px;
-  background: var(--blue-dark);
+  background: #fff;
+  border: 1px solid var(--line);
   text-align: center;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
 }
 @media (max-width: 899px) {

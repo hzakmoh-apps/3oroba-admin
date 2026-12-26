@@ -5,113 +5,125 @@
       <p class="muted">{{ today | date: 'EEEE d MMMM y' }}</p>
     </div>
     <div class="actions">
-      <a class="btn" routerLink="/items/new"><app-icon name="plus" />إضافة صنف</a>
+      <div class="segments" role="group" aria-label="فترة المبيعات">
+        @for (p of periods; track p.days) {
+          <button type="button" [attr.aria-pressed]="period() === p" (click)="period.set(p)">
+            {{ p.label }}
+          </button>
+        }
+      </div>
       <a class="btn primary" routerLink="/stock">بيع كرتونة</a>
     </div>
   </div>
 
-  <section class="shelf" aria-labelledby="shelf-title">
-    <div class="shelf-head">
-      <div>
-        <h2 id="shelf-title">في المخزن الآن</h2>
-        <p class="total">{{ cartons(store.total()) }}</p>
-      </div>
-      <dl>
-        <div>
-          <dt>قيمة المخزون بالجملة</dt>
-          <dd>{{ money(store.value()) }}</dd>
-        </div>
-        <div>
-          <dt>عدد الأحذية</dt>
-          <dd>{{ num(store.total() * pairs) }} جوز</dd>
-        </div>
-        <div>
-          <dt>{{ itemsCount(store.data().items.length) }}</dt>
-          <dd>{{ colorsCount(store.stock().length) }}</dd>
-        </div>
-      </dl>
-    </div>
-    @if (shelf().length) {
-      <div class="bays" tabindex="0" role="group" aria-label="رفوف المخزن حسب الفئة">
-        @for (bay of shelf(); track bay.name) {
-          <div class="bay">
-            <div class="row">
-              @for (item of bay.items; track item.id) {
-                <div class="item">
-                  <div class="piles">
-                    @for (v of item.variants; track v.color) {
-                      <a
-                        class="pile"
-                        routerLink="/stock"
-                        [queryParams]="{ find: item.name + ' ' + v.color }"
-                        [class.low]="v.qty < item.lowAt"
-                      >
-                        <app-stack [color]="v.color" [qty]="v.qty" [unit]="unit()" />
-                        <span class="board"></span>
-                        <b>{{ v.qty }}</b>
-                        <span>{{ v.color }}</span>
-                        <span class="sr-only"
-                          >{{ item.name }}{{ v.qty < item.lowAt ? '، ناقص' : '' }}</span
-                        >
-                      </a>
-                    }
-                  </div>
-                  <p>{{ item.name }}</p>
-                </div>
-              }
-            </div>
-            <h3>
-              {{ bay.name }} <span>{{ cartons(bay.qty) }}</span>
-            </h3>
-          </div>
-        }
-      </div>
-      <p class="key">
-        كل علبة في الرسم = {{ cartons(unit()) }}. <span class="swatch"></span> الرقم الأصفر: أقل من
-        حد التنبيه. اضغط على أي لون لفتحه في المخزون.
-      </p>
-    } @else {
-      <p class="key">المخزن فارغ. أضف أول صنف ثم سجّل الكراتين الواردة.</p>
-    }
-  </section>
-
-  <div class="cols stretch">
-    <section class="card">
+  <div class="grid">
+    <section class="card two">
       <div class="card-head">
-        <h2>مبيعات آخر 7 أيام</h2>
-        <b>{{ week().total ? cartons(week().total) : 'لا مبيعات' }}</b>
+        <h2>المبيعات</h2>
+        <span class="muted">آخر {{ period().label }}</span>
       </div>
-      <ol class="week">
-        @for (d of week().days; track d.date.getTime()) {
-          <li [class.today]="d.today">
-            <span class="track"
-              ><span class="bar" [style.height.%]="(100 * d.qty) / week().most"
-                ><b>{{ d.qty }}</b></span
+      <div class="body">
+        <p class="figure">
+          <b>{{ sales().total ? cartons(sales().total) : 'لا مبيعات' }}</b>
+          @if (sales().change; as change) {
+            <span class="chip" [class]="change > 0 ? 'ok' : 'none'"
+              ><app-icon [name]="change > 0 ? 'up' : 'fall'" [size]="14" /><bdi dir="ltr"
+                >{{ change > 0 ? '+' : '−' }}{{ change > 0 ? change : -change }}%</bdi
               ></span
             >
-            <span>{{ d.today ? 'اليوم' : (d.date | date: 'EEEE') }}</span>
-          </li>
-        }
-      </ol>
+            <span class="muted">عن الفترة السابقة ({{ num(sales().previous) }})</span>
+          }
+        </p>
+        <app-sales-chart [days]="sales().days" />
+      </div>
     </section>
 
     <section class="card">
       <div class="card-head">
+        <h2>المخزون</h2>
+        <a routerLink="/stock">عرض الكل</a>
+      </div>
+      <div class="body">
+        <p class="muted">قيمة المخزون بالجملة</p>
+        <p class="figure">
+          <b>{{ money(store.value()) }}</b>
+        </p>
+        <p class="muted">{{ cartons(store.total()) }}، {{ num(store.total() * pairs) }} جوز</p>
+        <div class="states" aria-hidden="true">
+          @for (s of states(); track s.key) {
+            @if (s.count) {
+              <i [class]="s.key" [style.flex-grow]="s.count"></i>
+            }
+          }
+        </div>
+        <ul class="legend" aria-label="حالة الألوان">
+          @for (s of states(); track s.key) {
+            <li>
+              <i [class]="s.key"></i>{{ s.label }} <b>{{ s.count }}</b>
+            </li>
+          }
+        </ul>
+        <h3>حسب الفئة</h3>
+        <ul class="shares">
+          @for (c of categories(); track c.name) {
+            <li>
+              <span>{{ c.name }}</span>
+              <span class="muted"
+                ><b>{{ cartons(c.qty) }}</b></span
+              >
+              <i class="meter"><i [style.width.%]="c.share"></i></i>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>الأكثر مبيعًا</h2>
+        <span class="muted">آخر {{ period().label }}</span>
+      </div>
+      <ul class="rows">
+        @for (r of best(); track r.item.id) {
+          <li>
+            <app-shoe [color]="r.item.variants[0].color" [image]="r.item.variants[0].image" />
+            <div>
+              <b>{{ r.item.name }}</b>
+              <small class="muted">{{ money(r.item.pairPrice * pairs) }} للكرتونة</small>
+            </div>
+            <span class="nowrap">{{ cartons(r.sold) }}</span>
+          </li>
+        } @empty {
+          <li class="muted">لا مبيعات في هذه الفترة.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card two">
+      <div class="card-head">
         <h2>يحتاج تجديد</h2>
         @if (store.low().length) {
-          <span class="chip low">{{ colorsCount(store.low().length) }}</span>
+          <a routerLink="/stock" [queryParams]="{ only: 'low' }"
+            >عرض الكل ({{ store.low().length }})</a
+          >
         }
       </div>
-      <ul class="restock">
+      <ul class="rows">
         @for (r of low(); track r.item.id + r.color) {
           <li>
             <app-shoe [color]="r.color" [image]="r.image" />
             <div>
-              <b>{{ r.item.name }} {{ r.color }}</b>
-              <small class="muted"
-                >{{ r.qty ? 'باقي ' + cartons(r.qty) : 'نفد من المخزن' }}، حد التنبيه
-                {{ r.item.lowAt }}</small
+              <b>{{ r.item.name }}</b>
+              <small class="muted"><app-color [name]="r.color" /></small>
+            </div>
+            <div class="level">
+              <small
+                ><b>{{ r.qty ? 'باقي ' + r.qty : 'نفد' }}</b
+                >&ngsp;<span class="muted">من حد {{ r.item.lowAt }}</span></small
               >
+              <i class="meter" [class]="r.qty ? 'low' : 'none'"
+                ><i [style.width.%]="(100 * r.qty) / r.item.lowAt"></i
+              ></i>
             </div>
             <a
               class="btn"
@@ -125,11 +137,6 @@
           <li class="muted">كل الألوان فوق حد التنبيه.</li>
         }
       </ul>
-      @if (store.low().length > low().length) {
-        <a class="more" routerLink="/stock" [queryParams]="{ only: 'low' }"
-          >عرض كل الناقص<app-icon name="arrow" [size]="18"
-        /></a>
-      }
     </section>
   </div>
 

@@ -3,7 +3,7 @@ form {
   flex-direction: column;
   gap: 14px;
   padding: 18px 20px;
-  background: #f9fafb;
+  background: #fafafa;
   border-bottom: 1px solid var(--line);
 }
 h3 {
@@ -35,15 +35,6 @@ th:first-child {
 th,
 td {
   padding-block: 8px;
-}
-
-.swatch-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.swatch-row app-stack {
-  zoom: 0.8;
 }
 h2 .muted {
   font-weight: 400;

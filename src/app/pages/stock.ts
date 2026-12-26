@@ -1,15 +1,16 @@
-import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { cartons, ltr, matches, money } from '../format';
 import { MoveKind, PAIRS, Store } from '../store';
-import { FieldError, Icon, KINDS, MoveTable, Shoe, Stack, send } from '../ui';
+import { ColorName, FieldError, Icon, KINDS, MoveTable, Shoe, send } from '../ui';
 
 const PAGE = 20;
 
 @Component({
   selector: 'app-stock',
-  imports: [FieldError, FormField, Icon, MoveTable, Shoe, Stack],
+  imports: [ColorName, FieldError, FormField, Icon, MoveTable, Shoe],
   templateUrl: './stock.html',
   styleUrl: './stock.css',
 })
@@ -21,11 +22,12 @@ export class Stock {
   protected readonly money = money;
   protected readonly kinds = Object.entries(KINDS);
 
-  /** Links from other pages can fill in the search, the filter or the form. */
-  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
 
-  protected readonly find = signal(this.params.get('find') ?? '');
-  protected readonly only = signal(this.params.get('only') ?? '');
+  protected readonly find = signal('');
+  protected readonly only = signal('');
   protected readonly filters = computed(() => {
     const stock = this.store.stock();
     return [
@@ -34,35 +36,30 @@ export class Stock {
       { key: 'none', label: 'نفد', count: stock.filter((r) => !r.qty).length },
     ];
   });
-  protected readonly groups = computed(() =>
+  protected readonly rows = computed(() =>
     this.store
-      .data()
-      .items.map((item) => ({
-        item,
-        qty: item.variants.reduce((t, v) => t + v.qty, 0),
-        variants: item.variants.filter(
-          (v) =>
-            matches(`${item.name} ${v.color}`, this.find()) &&
-            (this.only() !== 'low' || v.qty < item.lowAt) &&
-            (this.only() !== 'none' || !v.qty),
-        ),
-      }))
-      .filter((g) => g.variants.length),
+      .stock()
+      .filter(
+        (r) =>
+          matches(`${r.item.name} ${r.color}`, this.find()) &&
+          (this.only() !== 'low' || r.qty < r.item.lowAt) &&
+          (this.only() !== 'none' || !r.qty),
+      ),
   );
 
-  private readonly blank = () => {
+  private blank(params: ParamMap) {
     const { items } = this.store.data();
-    const item = items.find((i) => String(i.id) === this.params.get('item')) ?? items[0];
-    const color = item?.variants.find((v) => v.color === this.params.get('color'))?.color;
+    const item = items.find((i) => String(i.id) === params.get('item')) ?? items[0];
+    const color = item?.variants.find((v) => v.color === params.get('color'))?.color;
     return {
-      kind: (this.params.get('kind') === 'in' ? 'in' : 'out') as MoveKind,
+      kind: (params.get('kind') === 'in' ? 'in' : 'out') as MoveKind,
       item: String(item?.id ?? ''),
       color: color ?? item?.variants[0].color ?? '',
       qty: NaN,
       note: '',
     };
-  };
-  private readonly model = signal(this.blank());
+  }
+  private readonly model = signal(this.blank(this.route.snapshot.queryParamMap));
   protected readonly item = computed(() =>
     this.store.data().items.find((i) => i.id === Number(this.model().item)),
   );
@@ -91,16 +88,23 @@ export class Stock {
   protected readonly shownHistory = computed(() => this.history().slice(0, this.limit()));
 
   constructor() {
-    if (this.params.has('item')) afterNextRender(() => this.toForm());
+    // Links from the menu and other pages set the search, the filter or the form.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.find.set(params.get('find') ?? '');
+      this.only.set(params.get('only') ?? '');
+      if (!params.has('item')) return;
+      this.model.set(this.blank(params));
+      afterNextRender(() => this.toForm(), { injector: this.injector });
+    });
   }
 
   protected toForm() {
     this.f.qty().focusBoundControl();
   }
 
-  protected clear() {
-    this.find.set('');
-    this.only.set('');
+  /** The filter lives in the address, so that the menu shows the same choice. */
+  protected show(only: string, find = this.find()) {
+    this.router.navigate([], { queryParams: { only: only || null, find: find || null } });
   }
 
   protected firstColor() {

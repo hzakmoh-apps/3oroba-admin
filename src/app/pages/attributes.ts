@@ -2,11 +2,11 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { itemsCount, ltr } from '../format';
 import { Attr, AttrKind, PAIRS, Store } from '../store';
-import { FieldError, Icon, Stack, send } from '../ui';
+import { FieldError, Icon, ColorName, send } from '../ui';
 
 @Component({
   selector: 'app-attr-list',
-  imports: [FieldError, FormField, Icon, Stack],
+  imports: [FieldError, FormField, Icon, ColorName],
   templateUrl: './attr-list.html',
   styleUrl: './attr-list.css',
 })

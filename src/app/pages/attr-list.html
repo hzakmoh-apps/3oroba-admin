@@ -68,7 +68,7 @@
           <tr>
             <th scope="row">
               @if (kind() === 'colors') {
-                <span class="swatch-row"><app-stack [color]="a.name" [qty]="2" />{{ a.name }}</span>
+                <app-color [name]="a.name" />
               } @else {
                 <bdi>{{ kind() === 'sizes' ? ltr(a.name) : a.name }}</bdi>
               }

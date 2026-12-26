@@ -14,81 +14,93 @@
   </div>
 
   <div class="cols">
-    <div class="balance">
+    <section class="card balance" aria-label="الرصيد الحالي">
       <div class="tools">
+        <div class="tabs" role="group" aria-label="عرض">
+          @for (o of filters(); track o.key) {
+            <button type="button" [attr.aria-pressed]="only() === o.key" (click)="show(o.key)">
+              {{ o.label }} <span>{{ o.count }}</span>
+            </button>
+          }
+        </div>
         <div class="find">
-          <app-icon name="search" />
+          <app-icon name="search" [size]="18" />
           <input
             class="input"
             type="search"
             aria-label="ابحث بالاسم أو اللون"
-            placeholder="ابحث بالاسم أو اللون، مثال: رجالي أسود"
+            placeholder="مثال: رجالي أسود"
             [value]="find()"
             (input)="find.set($any($event.target).value)"
           />
         </div>
-        <div class="segments" role="group" aria-label="عرض">
-          @for (o of filters(); track o.key) {
-            <button type="button" [attr.aria-pressed]="only() === o.key" (click)="only.set(o.key)">
-              {{ o.label }} {{ o.count }}
-            </button>
-          }
-        </div>
       </div>
 
-      @for (g of groups(); track g.item.id) {
-        <section class="card" [attr.aria-labelledby]="'item-' + g.item.id">
-          <div class="card-head">
-            <div>
-              <h2 [id]="'item-' + g.item.id">{{ g.item.name }}</h2>
-              <small class="muted"
-                >مقاس <bdi dir="ltr">{{ g.item.sizes }}</bdi>، الكرتونة
-                {{ money(g.item.pairPrice * pairs) }}</small
-              >
-            </div>
-            <b>{{ cartons(g.qty) }}</b>
-          </div>
-          <ul class="tiles">
-            @for (v of g.variants; track v.color) {
-              <li [class.low]="v.qty < g.item.lowAt">
-                <app-stack [color]="v.color" [qty]="v.qty" [max]="10" />
-                <div class="about">
-                  @if (v.image) {
-                    <app-shoe [color]="v.color" [image]="v.image" />
-                  }
-                  <span>{{ v.color }}</span>
-                  <b>{{ v.qty }}</b>
-                  <small class="muted">{{ v.qty * pairs }} جوز</small>
-                  @if (v.qty === 0) {
-                    <span class="chip low">نفد</span>
-                  } @else if (v.qty < g.item.lowAt) {
+      @if (rows().length) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">الصنف</th>
+              <th scope="col">الكرتونة</th>
+              <th scope="col">الرصيد</th>
+              <th scope="col">الحالة</th>
+              <th scope="col"><span class="sr-only">بيع</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.item.id + r.color) {
+              <tr>
+                <th scope="row">
+                  <span class="with-shoe">
+                    <app-shoe [color]="r.color" [image]="r.image" />
+                    <span
+                      >{{ r.item.name }}
+                      <small class="muted"
+                        ><app-color [name]="r.color" />
+                        <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
+                      ></span
+                    >
+                  </span>
+                </th>
+                <td class="price nowrap">{{ money(r.item.pairPrice * pairs) }}</td>
+                <td class="qty">
+                  <b>{{ r.qty }}</b> <small class="muted">{{ r.qty * pairs }} جوز</small>
+                </td>
+                <td class="state">
+                  @if (!r.qty) {
+                    <span class="chip none">نفد</span>
+                  } @else if (r.qty < r.item.lowAt) {
                     <span class="chip low">ناقص</span>
+                  } @else {
+                    <span class="chip ok">متوفر</span>
                   }
-                </div>
-                <button
-                  type="button"
-                  class="btn primary"
-                  [disabled]="v.qty === 0"
-                  [attr.aria-label]="'بيع كرتونة ' + g.item.name + ' ' + v.color"
-                  (click)="store.sell(g.item.id, v.color)"
-                >
-                  بيع
-                </button>
-              </li>
+                </td>
+                <td class="sell">
+                  <button
+                    type="button"
+                    class="btn soft"
+                    [disabled]="!r.qty"
+                    [attr.aria-label]="'بيع كرتونة ' + r.item.name + ' ' + r.color"
+                    (click)="store.sell(r.item.id, r.color)"
+                  >
+                    بيع
+                  </button>
+                </td>
+              </tr>
             }
-          </ul>
-        </section>
-      } @empty {
-        <div class="card empty">
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty">
           @if (store.stock().length) {
             <p>لا يوجد لون مطابق.</p>
-            <button type="button" class="btn" (click)="clear()">عرض الكل</button>
+            <button type="button" class="btn" (click)="find.set(''); show('')">عرض الكل</button>
           } @else {
             <p>أضف صنفًا أولًا ليظهر رصيده هنا.</p>
           }
         </div>
       }
-    </div>
+    </section>
 
     @if (store.stock().length) {
       <section class="card record">
