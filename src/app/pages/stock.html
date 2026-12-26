@@ -1,0 +1,157 @@
+<div class="page">
+  <div>
+    <h1>المخزون</h1>
+    <p class="muted">اضغط «بيع» لخصم كرتونة واحدة، واضغط مرة أخرى لكرتونة ثانية.</p>
+  </div>
+
+  <div class="cols">
+    <section class="card balance">
+      <div class="card-head">
+        <h2>الرصيد الحالي</h2>
+        <b>{{ cartons(store.total()) }}</b>
+      </div>
+      <div class="search field">
+        <label for="find">ابحث بالاسم أو اللون</label>
+        <input
+          id="find"
+          class="input"
+          type="search"
+          placeholder="مثال: رجالي أسود"
+          [value]="find()"
+          (input)="find.set($any($event.target).value)"
+        />
+      </div>
+      @if (rows().length) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">الصنف</th>
+              <th scope="col">كراتين</th>
+              <th scope="col">بيع كرتونة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.item.id + r.color) {
+              <tr>
+                <th scope="row">
+                  <span class="with-shoe">
+                    <app-shoe [color]="r.color" [image]="r.image" />
+                    <span
+                      >{{ r.item.name }}
+                      <small class="muted"
+                        >{{ r.color }}، <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
+                      ></span
+                    >
+                  </span>
+                </th>
+                <td>
+                  <b class="qty">{{ r.qty }}</b>
+                  <small class="muted">{{ r.qty * pairs }} جوز</small>
+                  @if (r.qty === 0) {
+                    <span class="chip low">نفد</span>
+                  } @else if (r.qty < r.item.lowAt) {
+                    <span class="chip low">ناقص</span>
+                  }
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn primary"
+                    [disabled]="r.qty === 0"
+                    [attr.aria-label]="'بيع كرتونة ' + r.item.name + ' ' + r.color"
+                    (click)="store.sell(r.item.id, r.color)"
+                  >
+                    بيع
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty">
+          {{
+            store.stock().length
+              ? 'لا يوجد صنف بهذا الاسم أو اللون.'
+              : 'أضف صنفًا أولًا ليظهر رصيده هنا.'
+          }}
+        </p>
+      }
+    </section>
+
+    @if (store.stock().length) {
+      <section class="card">
+        <div class="card-head"><h2>تسجيل كمية</h2></div>
+        <form class="card-body" (submit)="save($event)" novalidate>
+          <fieldset>
+            <legend class="label">نوع الحركة</legend>
+            <div class="kinds">
+              @for (k of kinds; track k[0]) {
+                <label class="option"
+                  ><input type="radio" [value]="k[0]" [formField]="f.kind" />{{ k[1] }}</label
+                >
+              }
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="item">الصنف</label>
+            <select id="item" class="input" [formField]="f.item" (change)="firstColor()">
+              @for (i of store.data().items; track i.id) {
+                <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="color">اللون</label>
+            <select id="color" class="input" [formField]="f.color">
+              @for (v of item()?.variants; track v.color) {
+                <option [value]="v.color">{{ v.color }} (الرصيد {{ v.qty }})</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="qty">{{
+              f.kind().value() === 'adj' ? 'العدد الفعلي في المخزن (كرتونة)' : 'عدد الكراتين'
+            }}</label>
+            <input
+              id="qty"
+              class="input"
+              type="number"
+              inputmode="numeric"
+              [formField]="f.qty"
+              [attr.aria-invalid]="f.qty().touched() && f.qty().invalid()"
+            />
+            <app-error [field]="f.qty" />
+          </div>
+          @if (f.qty().value() > 0) {
+            <div class="note" aria-live="polite">{{ f.qty().value() * pairs }} جوز</div>
+          }
+          <div class="field">
+            <label for="note">ملاحظة (اختياري)</label>
+            <input id="note" class="input" type="text" [formField]="f.note" />
+          </div>
+          <button type="submit" class="btn primary">حفظ الحركة</button>
+        </form>
+      </section>
+    }
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>سجل الحركات</h2>
+      <div class="history-filter">
+        <label class="label" for="hf">الصنف</label>
+        <select id="hf" class="input" (change)="filterHistory($event)">
+          <option value="">كل الأصناف</option>
+          @for (i of store.data().items; track i.id) {
+            <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <app-move-table [moves]="shownHistory()" />
+    @if (history().length > limit()) {
+      <p class="empty"><button type="button" class="btn" (click)="more()">عرض المزيد</button></p>
+    }
+  </section>
+</div>

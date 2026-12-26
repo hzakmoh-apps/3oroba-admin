@@ -1,0 +1,50 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.filters .field {
+  flex: 1 1 140px;
+}
+.filters .search {
+  flex: 2 1 220px;
+}
+.toggle {
+  display: none;
+  align-self: flex-end;
+}
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+th,
+td {
+  padding-inline: 12px;
+}
+@media (max-width: 767px) {
+  .toggle {
+    display: inline-flex;
+  }
+  .filters .search {
+    flex: 1 1 160px;
+  }
+  .filters:not(.open) .field:not(.search) {
+    display: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .card {
+    overflow-x: auto;
+  }
+  table {
+    min-width: 900px;
+  }
+}

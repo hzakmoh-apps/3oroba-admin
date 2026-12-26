@@ -1,0 +1,58 @@
+<aside id="menu" [class.open]="menu()">
+  <div class="logo">
+    <span class="mark"><app-icon name="stock" [size]="24" /></span>
+    <span><b>العروبة</b>أحذية بالجملة</span>
+  </div>
+  <nav aria-label="القائمة الرئيسية">
+    @for (n of nav; track n.path) {
+      <a
+        [routerLink]="n.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: n.path === '/' }"
+        (click)="menu.set(false)"
+        ><app-icon [name]="n.icon" />{{ n.label }}</a
+      >
+    }
+  </nav>
+  <button type="button" class="logout" (click)="logout()">
+    <app-icon name="logout" />تسجيل الخروج
+  </button>
+</aside>
+@if (menu()) {
+  <div class="backdrop" (click)="menu.set(false)"></div>
+}
+
+<div class="content">
+  <header>
+    <button
+      type="button"
+      class="icon-btn menu-btn"
+      aria-controls="menu"
+      [attr.aria-expanded]="menu()"
+      [attr.aria-label]="menu() ? 'إغلاق القائمة' : 'فتح القائمة'"
+      (click)="menu.set(!menu())"
+    >
+      <app-icon [name]="menu() ? 'close' : 'menu'" [size]="24" />
+    </button>
+    <span class="muted">البيانات محفوظة على هذا المتصفح فقط</span>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+  <div class="toast-area" aria-live="polite">
+    @if (store.toast(); as t) {
+      <div class="toast">
+        <span
+          ><b>{{ t.title }}</b
+          >{{ t.info }}</span
+        >
+        @if (t.undo) {
+          <button type="button" class="btn" (click)="store.undo()">تراجع</button>
+        } @else {
+          <button type="button" class="btn" (click)="store.dismiss()">إغلاق</button>
+        }
+      </div>
+    }
+  </div>
+</div>

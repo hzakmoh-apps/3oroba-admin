@@ -1,0 +1,42 @@
+.cols > .balance {
+  flex: 3 1 480px;
+}
+.search {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.qty {
+  font-size: 18px;
+}
+td .btn {
+  min-width: 76px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.kinds .option {
+  flex: 1 1 80px;
+  font-weight: 600;
+}
+.history-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.history-filter .input {
+  min-width: 170px;
+}
+@media (max-width: 480px) {
+  .balance th,
+  .balance td {
+    padding-inline: 10px;
+  }
+  .history-filter .input {
+    min-width: 0;
+  }
+}
