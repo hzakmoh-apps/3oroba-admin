@@ -1,0 +1,138 @@
+<div class="page">
+  <div class="page-title">
+    <div>
+      <h1>الأصناف</h1>
+      <p class="muted">{{ itemsCount(rows().length) }}، السعر للكرتونة {{ pairs }} جوز</p>
+    </div>
+    <a class="btn primary" routerLink="/items/new"><app-icon name="plus" />إضافة صنف</a>
+  </div>
+
+  <section class="card">
+    <div class="filters" [class.open]="showFilters()">
+      <div class="field search">
+        <label for="q">بحث</label>
+        <input id="q" class="input" type="search" placeholder="اسم الصنف" [formField]="f.q" />
+      </div>
+      <button
+        type="button"
+        class="btn toggle"
+        [attr.aria-expanded]="showFilters()"
+        (click)="showFilters.set(!showFilters())"
+      >
+        {{ showFilters() ? 'إخفاء الفلاتر' : 'الفلاتر' }}
+      </button>
+      <div class="field">
+        <label for="fc">الفئة</label>
+        <select id="fc" class="input" [formField]="f.category">
+          <option value="">كل الفئات</option>
+          @for (a of store.data().categories; track a.name) {
+            <option [value]="a.name">{{ a.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="fb">الماركة</label>
+        <select id="fb" class="input" [formField]="f.brand">
+          <option value="">كل الماركات</option>
+          @for (a of store.data().brands; track a.name) {
+            <option [value]="a.name">{{ a.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="fk">اللون</label>
+        <select id="fk" class="input" [formField]="f.color">
+          <option value="">كل الألوان</option>
+          @for (a of store.data().colors; track a.name) {
+            <option [value]="a.name">{{ a.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="fs">المقاسات</label>
+        <select id="fs" class="input" [formField]="f.sizes">
+          <option value="">كل المقاسات</option>
+          @for (a of store.data().sizes; track a.name) {
+            <option [value]="a.name">{{ ltr(a.name) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (rows().length) {
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">الصنف</th>
+            <th scope="col">الفئة</th>
+            <th scope="col">الماركة</th>
+            <th scope="col">الألوان</th>
+            <th scope="col">المقاسات</th>
+            <th scope="col">الجوز</th>
+            <th scope="col">الكرتونة</th>
+            <th scope="col">كراتين</th>
+            <th scope="col">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.item.id) {
+            <tr>
+              <th scope="row">
+                <span class="with-shoe">
+                  <app-shoe [color]="r.item.variants[0].color" [image]="r.item.variants[0].image" />
+                  {{ r.item.name }}
+                </span>
+              </th>
+              <td data-label="الفئة">{{ r.item.category }}</td>
+              <td data-label="الماركة">{{ r.item.brand || '—' }}</td>
+              <td data-label="الألوان" class="full">
+                <span class="colors">
+                  @for (v of r.item.variants; track v.color) {
+                    <app-color [name]="v.color" />
+                  }
+                </span>
+              </td>
+              <td data-label="المقاسات" class="nowrap">
+                <bdi dir="ltr">{{ r.item.sizes }}</bdi>
+              </td>
+              <td data-label="الجوز" class="nowrap">{{ money(r.item.pairPrice) }}</td>
+              <td data-label="الكرتونة" class="nowrap">
+                <b>{{ money(r.item.pairPrice * pairs) }}</b>
+              </td>
+              <td data-label="كراتين">
+                {{ r.qty }}
+                @if (r.low) {
+                  <span class="chip low">لون ناقص</span>
+                }
+              </td>
+              <td class="full">
+                <span class="row-actions">
+                  <a
+                    class="icon-btn"
+                    [routerLink]="['/items', r.item.id]"
+                    [attr.aria-label]="'تعديل ' + r.item.name"
+                    ><app-icon name="edit"
+                  /></a>
+                  <button
+                    type="button"
+                    class="icon-btn danger"
+                    [attr.aria-label]="'حذف ' + r.item.name"
+                    (click)="remove(r.item)"
+                  >
+                    <app-icon name="trash" />
+                  </button>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="empty">
+        {{
+          store.data().items.length ? 'لا يوجد صنف مطابق للبحث.' : 'لا توجد أصناف بعد. أضف أول صنف.'
+        }}
+      </p>
+    }
+  </section>
+</div>

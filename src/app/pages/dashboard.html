@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="page-title">
+    <div>
+      <h1>لوحة التحكم</h1>
+      <p class="muted">{{ today | date: 'EEEE d MMMM y' }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn" routerLink="/stock">بيع كرتونة</a>
+      <a class="btn primary" routerLink="/items/new"><app-icon name="plus" />إضافة صنف</a>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card">
+      <span class="muted">كراتين في المخزن</span><b>{{ store.total() }}</b
+      ><small class="muted">{{ store.total() * pairs }} جوز</small>
+    </div>
+    <div class="card">
+      <span class="muted">قيمة المخزون</span><b>{{ money(store.value()) }}</b
+      ><small class="muted">بسعر البيع بالجملة</small>
+    </div>
+    <div class="card">
+      <span class="muted">الأصناف</span><b>{{ store.data().items.length }}</b
+      ><small class="muted">{{ colorsCount(store.stock().length) }}</small>
+    </div>
+    <div class="card" [class.warn]="store.low().length">
+      <span class="muted">ألوان قاربت على النفاد</span><b>{{ store.low().length }}</b
+      ><small class="muted">أقل من حد التنبيه</small>
+    </div>
+  </div>
+
+  <div class="cols stretch">
+    <section class="card">
+      <div class="card-head">
+        <h2>قاربت على النفاد</h2>
+        <a routerLink="/stock">عرض المخزون</a>
+      </div>
+      <ul>
+        @for (r of low(); track r.item.id + r.color) {
+          <li>
+            <app-shoe [color]="r.color" [image]="r.image" />
+            <div>
+              <b>{{ r.item.name }}</b>
+              <small class="muted"
+                >{{ r.color }}، مقاس <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
+              >
+            </div>
+            <span class="chip low">{{ r.qty ? cartons(r.qty) : 'نفد' }}</span>
+          </li>
+        } @empty {
+          <li class="muted">كل الألوان متوفرة.</li>
+        }
+      </ul>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>الكراتين حسب الفئة</h2>
+        <a routerLink="/attributes">إدارة الفئات</a>
+      </div>
+      <div class="card-body">
+        @for (b of bars(); track b.name) {
+          <div>
+            <div class="bar-label">
+              <span>{{ b.name }}</span><b>{{ cartons(b.qty) }}</b>
+            </div>
+            <div class="bar"><div [style.width.%]="b.width"></div></div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>آخر حركات المخزون</h2>
+      <a routerLink="/stock">كل الحركات</a>
+    </div>
+    <app-move-table [moves]="moves()" />
+  </section>
+</div>

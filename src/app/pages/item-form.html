@@ -1,0 +1,201 @@
+@if (missing()) {
+  <div class="page">
+    <h1>هذا الصنف غير موجود</h1>
+    <p><a class="btn" routerLink="/items">العودة إلى الأصناف</a></p>
+  </div>
+} @else {
+  <form class="page" (submit)="save($event)" novalidate>
+    <div class="page-title">
+      <div>
+        <h1>{{ old() ? 'تعديل: ' + old()!.name : 'إضافة صنف' }}</h1>
+        <p class="muted">الكرتونة لون واحد، جوز من كل مقاس</p>
+      </div>
+      <div class="actions">
+        <a class="btn" routerLink="/items">إلغاء</a>
+        <button type="submit" class="btn primary">حفظ الصنف</button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="page wide">
+        <section class="card">
+          <div class="card-head"><h2>بيانات الصنف</h2></div>
+          <div class="card-body grid">
+            <div class="field">
+              <label for="name">اسم الصنف</label>
+              <input
+                id="name"
+                class="input"
+                type="text"
+                [formField]="f.name"
+                [attr.aria-invalid]="f.name().touched() && f.name().invalid()"
+              />
+              <app-error [field]="f.name" />
+            </div>
+            <div class="field">
+              <label for="category">الفئة</label>
+              <select
+                id="category"
+                class="input"
+                [formField]="f.category"
+                [attr.aria-invalid]="f.category().touched() && f.category().invalid()"
+              >
+                <option value="">اختر الفئة</option>
+                @for (a of store.data().categories; track a.name) {
+                  <option [value]="a.name">{{ a.name }}</option>
+                }
+              </select>
+              <app-error [field]="f.category" />
+            </div>
+            <div class="field">
+              <label for="brand">الماركة</label>
+              <select id="brand" class="input" [formField]="f.brand">
+                <option value="">بدون ماركة</option>
+                @for (a of store.data().brands; track a.name) {
+                  <option [value]="a.name">{{ a.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="sizes">المقاسات</label>
+              <select
+                id="sizes"
+                class="input"
+                [formField]="f.sizes"
+                [attr.aria-invalid]="f.sizes().touched() && f.sizes().invalid()"
+              >
+                <option value="">اختر المقاسات</option>
+                @for (a of store.data().sizes; track a.name) {
+                  <option [value]="a.name">{{ ltr(a.name) }}</option>
+                }
+              </select>
+              <app-error [field]="f.sizes" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 id="colors-title">الألوان</h2></div>
+          <div class="card-body">
+            <div class="actions" role="group" aria-labelledby="colors-title">
+              @for (c of colors(); track c.name) {
+                <label class="option">
+                  <input
+                    type="checkbox"
+                    [checked]="c.on"
+                    [disabled]="c.on && c.qty > 0"
+                    (change)="toggle(c.name)"
+                  />
+                  <app-color [name]="c.name" />
+                  @if (c.qty) {
+                    <small class="muted">رصيد {{ c.qty }}</small>
+                  }
+                </label>
+              }
+            </div>
+            <app-error [field]="f.variants" />
+            <p class="muted">
+              {{
+                old()
+                  ? 'لا يمكن إزالة لون ما زال له رصيد. سجّل كراتين اللون الجديد من صفحة المخزون.'
+                  : 'يبدأ كل لون برصيد صفر. سجّل الكراتين الواردة من صفحة المخزون.'
+              }}
+            </p>
+          </div>
+        </section>
+
+        @if (f.variants().value().length) {
+          <section class="card">
+            <div class="card-head"><h2>صورة لكل لون</h2></div>
+            <div class="card-body photos">
+              @for (v of f.variants().value(); track v.color) {
+                <div>
+                  <label class="photo">
+                    @if (v.image) {
+                      <img [src]="v.image" [alt]="'صورة اللون ' + v.color" />
+                    } @else {
+                      <app-icon name="plus" />أضف صورة
+                    }
+                    <input
+                      type="file"
+                      accept="image/*"
+                      [attr.aria-label]="'صورة اللون ' + v.color"
+                      (change)="pick(v.color, $event)"
+                    />
+                  </label>
+                  <div class="photo-name">
+                    <app-color [name]="v.color" />
+                    @if (v.image) {
+                      <button
+                        type="button"
+                        class="icon-btn danger"
+                        [attr.aria-label]="'حذف صورة ' + v.color"
+                        (click)="setImage(v.color)"
+                      >
+                        <app-icon name="trash" />
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+
+      <div class="page">
+        <section class="card">
+          <div class="card-head"><h2>السعر</h2></div>
+          <div class="card-body">
+            <div class="field">
+              <label for="price">سعر الجوز (جنيه)</label>
+              <input
+                id="price"
+                class="input"
+                type="number"
+                step="any"
+                inputmode="decimal"
+                [formField]="f.pairPrice"
+                [attr.aria-invalid]="f.pairPrice().touched() && f.pairPrice().invalid()"
+              />
+              <app-error [field]="f.pairPrice" />
+            </div>
+            <div class="note">
+              سعر الكرتونة ({{ pairs }} جوز)
+              <div class="big" aria-live="polite">{{ cartonPrice() }}</div>
+            </div>
+          </div>
+        </section>
+        @if (sizeList().length) {
+          <section class="card">
+            <div class="card-head"><h2>محتوى الكرتونة</h2></div>
+            <div class="card-body sizes">
+              @for (s of sizeList(); track s) {
+                <div>
+                  <b>{{ s }}</b><small class="muted">1 جوز</small>
+                </div>
+              }
+            </div>
+          </section>
+        }
+        <section class="card">
+          <div class="card-head"><h2>تنبيه النقص</h2></div>
+          <div class="card-body">
+            <div class="field">
+              <label for="low">نبهني عندما يقل اللون عن (كرتونة)</label>
+              <input
+                id="low"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                [formField]="f.lowAt"
+                [attr.aria-invalid]="f.lowAt().touched() && f.lowAt().invalid()"
+              />
+              <app-error [field]="f.lowAt" />
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </form>
+}

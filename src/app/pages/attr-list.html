@@ -1,0 +1,104 @@
+<section class="card">
+  <div class="card-head">
+    <h2>{{ title() }}</h2>
+    <button type="button" class="btn" (click)="open()"><app-icon name="plus" />{{ add() }}</button>
+  </div>
+  @if (editing() !== null) {
+    <form (submit)="save($event)" novalidate (keydown.escape)="editing.set(null)">
+      <h3>{{ editing() ? 'تعديل ' + ltr(editing()!) : add() }}</h3>
+      @if (kind() === 'sizes') {
+        <div class="field">
+          <label [attr.for]="kind()">يبدأ من مقاس</label>
+          <input
+            [id]="kind()"
+            class="input"
+            type="number"
+            inputmode="numeric"
+            [formField]="f.from"
+            [attr.aria-invalid]="f.from().touched() && f.from().invalid()"
+          />
+          <app-error [field]="f.from" />
+          <span class="muted"
+            >{{ pairs }} مقاسات متتالية
+            @if (preview()) {
+              : <bdi dir="ltr">{{ preview() }}</bdi>
+            }
+          </span>
+        </div>
+      } @else {
+        <div class="line">
+          <div class="field">
+            <label [attr.for]="kind()">{{ one() }}</label>
+            <input
+              [id]="kind()"
+              class="input"
+              type="text"
+              [formField]="f.name"
+              [attr.aria-invalid]="f.name().touched() && f.name().invalid()"
+            />
+            <app-error [field]="f.name" />
+          </div>
+          @if (kind() === 'colors') {
+            <div class="field swatch">
+              <label for="hex">الدرجة</label>
+              <input id="hex" class="input" type="color" [formField]="f.hex" />
+            </div>
+          }
+        </div>
+      }
+      <div class="actions">
+        <button type="submit" class="btn primary">حفظ</button>
+        <button type="button" class="btn" (click)="editing.set(null)">إلغاء</button>
+      </div>
+    </form>
+  }
+  @if (rows().length) {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ one() }}</th>
+          <th scope="col">الأصناف</th>
+          <th scope="col">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of rows(); track a.name) {
+          <tr>
+            <th scope="row">
+              @if (kind() === 'colors') {
+                <app-color [name]="a.name" />
+              } @else {
+                <bdi>{{ kind() === 'sizes' ? ltr(a.name) : a.name }}</bdi>
+              }
+            </th>
+            <td>{{ a.uses }}</td>
+            <td>
+              <span class="row-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'تعديل ' + a.name"
+                  (click)="open(a)"
+                >
+                  <app-icon name="edit" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  [disabled]="a.uses > 0"
+                  [title]="a.uses ? 'مستخدم في أصناف' : ''"
+                  [attr.aria-label]="'حذف ' + a.name"
+                  (click)="remove(a.name)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="empty">القائمة فارغة.</p>
+  }
+</section>

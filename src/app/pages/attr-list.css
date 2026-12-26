@@ -1,0 +1,38 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  background: #f9fafb;
+  border-bottom: 1px solid var(--line);
+}
+h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.line {
+  display: flex;
+  gap: 12px;
+}
+.line .field {
+  flex: 1;
+}
+.line .swatch {
+  flex: 0 0 72px;
+}
+.swatch .input {
+  padding: 4px;
+  cursor: pointer;
+}
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+th:first-child {
+  width: 45%;
+}
+th,
+td {
+  padding-block: 8px;
+}

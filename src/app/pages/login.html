@@ -1,0 +1,62 @@
+<main>
+  <form (submit)="login($event)" novalidate>
+    <div>
+      <h1>أهلًا بك</h1>
+      <p class="muted">سجّل الدخول لإدارة الأصناف والمخزون.</p>
+    </div>
+    <div class="field">
+      <label for="user">اسم المستخدم</label>
+      <div class="box">
+        <app-icon name="user" />
+        <input
+          id="user"
+          class="input"
+          type="text"
+          autocomplete="username"
+          [formField]="f.user"
+          [attr.aria-invalid]="f.user().touched() && f.user().invalid()"
+        />
+      </div>
+      <app-error [field]="f.user" />
+    </div>
+    <div class="field">
+      <label for="pass">كلمة المرور</label>
+      <div class="box">
+        <app-icon name="lock" />
+        <input
+          id="pass"
+          class="input pass"
+          [type]="shown() ? 'text' : 'password'"
+          autocomplete="current-password"
+          [formField]="f.pass"
+          [attr.aria-invalid]="f.pass().touched() && f.pass().invalid()"
+        />
+        <button
+          type="button"
+          class="show"
+          [attr.aria-label]="shown() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+          (click)="shown.set(!shown())"
+        >
+          {{ shown() ? 'إخفاء' : 'إظهار' }}
+        </button>
+      </div>
+      <app-error [field]="f.pass" />
+    </div>
+    <label class="remember">
+      <input type="checkbox" [formField]="f.remember" />تذكرني على هذا الجهاز
+    </label>
+    <button type="submit" class="btn primary go">دخول</button>
+  </form>
+</main>
+<div class="hero">
+  <div class="name">العروبة</div>
+  <p>أحذية بالجملة، أعلى جودة وأرخص سعر</p>
+  <div class="art">
+    <img
+      src="carton-skyline.png"
+      alt="كراتين أحذية ملونة مرصوصة فوق بعضها، كل كرتونة بلون واحد"
+      width="1400"
+      height="1150"
+    />
+  </div>
+</div>
