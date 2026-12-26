@@ -163,9 +163,7 @@
             <div class="carton">
               <div class="piles">
                 @for (v of f.variants().value(); track v.color) {
-                  <app-stack [color]="v.color" [qty]="3" />
-                } @empty {
-                  <app-stack color="" [qty]="0" />
+                  <app-shoe [color]="v.color" [image]="v.image" />
                 }
               </div>
               <span>سعر الكرتونة ({{ pairs }} جوز)</span>

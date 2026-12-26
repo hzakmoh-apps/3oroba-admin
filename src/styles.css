@@ -4,20 +4,20 @@
 @import '@fontsource/ibm-plex-sans-arabic/700.css';
 
 :root {
-  --ink: #111827;
-  --muted: #4b5563;
-  --line: #e5e7eb;
-  --blue: #1d5bd6;
-  --blue-dark: #15439f;
-  --soft: #eaf1fe;
+  --ink: #09090b;
+  --muted: #63636e;
+  --line: #e9e9ec;
+  --blue: #1868ee;
+  --blue-dark: #1152c4;
+  --soft: #edf4ff;
   --navy: #10224a;
-  --bg: #f6f7f9;
+  --bg: #fff;
   --danger: #b42318;
-  --low: #9a3412;
-  --low-soft: #ffedd5;
+  --low: #854d0e;
+  --low-soft: #fef3c7;
 }
 ::selection {
-  background: #ffc42e;
+  background: #cfe2ff;
   color: var(--ink);
 }
 body {
@@ -36,13 +36,13 @@ body {
 h1 {
   margin: 0;
   text-wrap: balance;
-  font-size: 28px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 600;
   line-height: 1.4;
 }
 h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 p {
@@ -55,7 +55,7 @@ a:hover {
   color: var(--blue-dark);
 }
 :focus-visible {
-  outline: 3px solid #f2a541;
+  outline: 3px solid #8ab8ff;
   outline-offset: 2px;
 }
 .muted {
@@ -100,11 +100,12 @@ small {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(9 9 11 / 0.04);
   min-width: 0;
 }
 .card-head {
-  padding: 14px 20px;
-  min-height: 44px;
+  padding: 6px 20px;
+  min-height: 46px;
   border-bottom: 1px solid var(--line);
 }
 .card-head a {
@@ -145,13 +146,15 @@ small {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #dcdce0;
   background: #fff;
+  box-shadow: 0 1px 2px rgb(9 9 11 / 0.05);
   color: var(--ink);
   font: inherit;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -176,7 +179,18 @@ small {
 .btn.primary:hover {
   background: var(--blue-dark);
 }
-.btn:disabled {
+.btn.soft {
+  background: #e8f1ff;
+  border-color: transparent;
+  box-shadow: none;
+  color: #1d4ed8;
+}
+.btn.soft:hover {
+  background: var(--blue);
+  color: #fff;
+}
+.btn:disabled,
+.btn.soft:disabled {
   background: #e5e7eb;
   border-color: #d1d5db;
   color: var(--muted);
@@ -226,7 +240,7 @@ small {
   min-height: 44px;
   box-sizing: border-box;
   padding: 0 12px;
-  border: 1px solid #9ca3af;
+  border: 1px solid #c9c9cf;
   border-radius: 8px;
   background: #fff;
   color: var(--ink);
@@ -294,16 +308,28 @@ fieldset {
   font-weight: 600;
   white-space: nowrap;
   background: #f1f3f5;
-  color: #374151;
+  color: #3f3f46;
 }
-.chip.low,
-.chip.adj {
-  background: #ffedd5;
-  color: #9a3412;
+.chip.low {
+  background: var(--low-soft);
+  color: var(--low);
 }
+.chip.ok,
 .chip.in {
-  background: #e5eef9;
-  color: #1e4a8f;
+  background: #dcfce7;
+  color: #166534;
+}
+.chip.none {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.chip.out {
+  background: #e8f1ff;
+  color: #1d4ed8;
+}
+.chip.adj {
+  background: #ede9fe;
+  color: #5b21b6;
 }
 
 /* a row of choices where one is on */
@@ -312,11 +338,11 @@ fieldset {
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
-  background: #eceff4;
+  background: #f1f1f4;
 }
 .segments button {
   flex: 1;
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 14px;
   border: 0;
   border-radius: 7px;
@@ -336,12 +362,52 @@ fieldset {
   box-shadow: 0 1px 3px rgb(17 24 39 / 0.16);
 }
 
+/* Metronic-like tabs with a count */
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabs button:hover {
+  color: var(--blue);
+}
+.tabs button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.tabs span {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: #f1f1f4;
+  color: #3f3f46;
+  font-size: 12px;
+}
+.tabs [aria-pressed='true'] span {
+  background: #e8f1ff;
+  color: #1d4ed8;
+}
+
 /* tables */
 tbody tr {
   transition: background 0.15s;
 }
 tbody tr:hover {
-  background: #f9fafc;
+  background: #fafafa;
 }
 table {
   width: 100%;
@@ -359,7 +425,7 @@ th {
 thead th {
   font-size: 13px;
   color: var(--muted);
-  background: #f9fafb;
+  background: #fafafa;
 }
 tbody tr:last-child > * {
   border-bottom: 0;
@@ -419,5 +485,11 @@ tbody tr:last-child > * {
   ::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+@media (pointer: coarse) {
+  .btn,
+  .segments button {
+    min-height: 44px;
   }
 }

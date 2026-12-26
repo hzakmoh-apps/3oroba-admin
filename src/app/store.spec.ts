@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { cartons, matches } from './format';
-import { Store } from './store';
+import { salesOf } from './sales';
+import { Move, Store } from './store';
 
 describe('Store', () => {
   let store: Store;
@@ -24,6 +25,7 @@ describe('Store', () => {
       for (const { color, qty: now } of variants) {
         const own = moves.filter((m) => m.itemId === id && m.color === color);
         own.forEach((m, n) => expect(m.left).toBe(n ? own[n - 1].left - own[n - 1].qty : now));
+        own.forEach((m) => expect(m.left - m.qty).toBeGreaterThanOrEqual(0));
       }
   });
 
@@ -67,6 +69,7 @@ describe('Store', () => {
 
   it('saving an item cannot change or drop stock', () => {
     const item = store.data().items[0];
+    const moves = store.data().moves.filter((m) => m.itemId === 1).length;
     store.saveItem({
       ...item,
       name: ' كارجو جديد ',
@@ -81,7 +84,7 @@ describe('Store', () => {
       ['بيج', 18],
       ['وردي', 6],
     ]);
-    expect(store.data().moves.filter((m) => m.itemName === 'كارجو جديد').length).toBe(4);
+    expect(store.data().moves.filter((m) => m.itemName === 'كارجو جديد').length).toBe(moves);
   });
 
   it('renames attributes everywhere and keeps the ones in use', () => {
@@ -115,4 +118,27 @@ it('formats and searches Arabic', () => {
   ]);
   expect(matches('شراب رجالي أسود', 'اسود رجالى')).toBe(true);
   expect(matches('شراب رجالي أسود', 'أبيض')).toBe(false);
+});
+
+it('adds up sales by day, by item and against the days before', () => {
+  const move = (ago: number, itemId: number, kind: 'out' | 'in', qty: number) =>
+    ({ itemId, kind, qty, at: new Date(2026, 2, 10 - ago, 23, 30).toISOString() }) as Move;
+  const moves = [
+    move(0, 1, 'out', -2),
+    move(0, 1, 'in', 50),
+    move(6, 2, 'out', -3),
+    move(7, 1, 'out', -4),
+    move(13, 1, 'out', -1),
+    move(14, 1, 'out', -9),
+  ];
+  const { days, total, previous, byItem } = salesOf(moves, 7, new Date(2026, 2, 10, 9));
+  expect(days.map((d) => d.qty)).toEqual([3, 0, 0, 0, 0, 0, 2]);
+  expect([total, previous, [...byItem]]).toEqual([
+    5,
+    5,
+    [
+      [1, 2],
+      [2, 3],
+    ],
+  ]);
 });

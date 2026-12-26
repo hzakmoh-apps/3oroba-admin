@@ -22,5 +22,9 @@ Real accounts, roles, customers, invoices, several people sharing the same data.
 - **Angular with our own Metronic-like styles (chosen):** no license, full control over Arabic layout.
 - Buying Metronic: more ready-made parts, but a paid license and far more than this shop needs.
 
-## Visual idea: the stock shelf
-The login artwork shows the shop as piles of colored cartons. The admin uses the same drawing as information: each color's stock is a pile in that color, one box per carton, and selling lifts the top box off. On the dashboard, piles stand on shelves by category, and one box stands for more cartons when stock grows. On the stock page a pile shows at most 10 boxes and the number tells the rest. Yellow means below the alert limit.
+## Look: Metronic Store Inventory
+The admin pages follow Metronic's own shoe store demo (https://keenthemes.com/metronic/concepts/vite/store-inventory): a light sidebar with groups that open and a fold button, a top bar with the page path, search and the low stock bell, white bordered cards, soft state labels, and tables with a product picture in each row. The first redesign drew stock as piles of cartons; it was dropped because it did not look modern or like Metronic. The carton artwork stays on the login page only.
+
+- Sales chart: cartons sold per day for 7 or 30 days, compared with the same number of days before when there were sales then. Time runs right to left.
+- States: green available, yellow low, red sold out, always with a word or number.
+- The chart is our own small SVG component, so there is no chart library to load.

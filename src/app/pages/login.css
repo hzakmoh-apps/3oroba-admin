@@ -1,4 +1,6 @@
 :host {
+  --blue: #1d5bd6;
+  --blue-dark: #15439f;
   display: flex;
   min-height: 100dvh;
   overflow: clip;

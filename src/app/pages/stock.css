@@ -1,73 +1,58 @@
 .cols > .balance {
   flex: 3 1 480px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 .tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
 }
 .find {
   position: relative;
-  flex: 1 1 260px;
+  flex: 0 1 240px;
+  margin-inline-end: 8px;
 }
 .find app-icon {
   position: absolute;
-  inset-inline-start: 14px;
-  top: 16px;
+  inset-inline-start: 12px;
+  top: 12px;
   color: var(--muted);
 }
 .find .input {
-  min-height: 52px;
-  border-radius: 10px;
-  padding-inline-start: 44px;
-  font-size: 16px;
+  min-height: 42px;
+  padding-inline-start: 38px;
 }
-.tiles {
-  list-style: none;
-  margin: 0;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 12px;
+.balance td,
+.balance th {
+  padding-inline: 20px;
 }
-.tiles li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: end;
-  gap: 14px 12px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #f4f6fa;
+.balance tbody td,
+.balance tbody th {
+  padding-block: 10px;
 }
-.tiles li.low {
-  background: #fff6ea;
+.balance small {
+  font-size: 13px;
 }
-.tiles app-stack {
-  min-height: 84px;
-  align-items: flex-end;
-  color: var(--low);
-}
-.about {
+.balance th small {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  line-height: 1.4;
+  gap: 10px;
 }
-.about b {
-  font-size: 28px;
-  line-height: 1.25;
+.qty b {
+  font-size: 18px;
 }
-.about .chip {
-  margin-top: 4px;
+.qty small {
+  white-space: nowrap;
 }
-.tiles .btn {
-  grid-column: 1 / -1;
-  min-height: 48px;
-  font-size: 17px;
+.sell {
+  text-align: end;
+}
+.sell .btn {
+  min-width: 84px;
+  min-height: 44px;
+  font-size: 15px;
 }
 .empty .btn {
   margin-top: 12px;
@@ -94,12 +79,12 @@
   min-width: 170px;
 }
 #history {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 90px;
 }
 @media (min-width: 900px) {
   .record {
     position: sticky;
-    top: 24px;
+    top: 94px;
   }
 }
 @media (max-width: 899px) {
@@ -107,18 +92,59 @@
     display: inline-flex;
   }
   .record {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 90px;
   }
 }
-@media (max-width: 480px) {
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-    padding: 12px;
-    gap: 10px;
+@media (max-width: 767px) {
+  .tools {
+    padding-bottom: 12px;
   }
-  .tiles li {
-    padding: 12px;
-    gap: 12px 8px;
+  .find {
+    flex: 1 1 100%;
+    margin: 12px 8px 0;
+  }
+  .balance table,
+  .balance tbody {
+    display: block;
+  }
+  .balance thead,
+  .balance .price {
+    display: none;
+  }
+  .balance tr {
+    display: grid;
+    grid-template: 'name qty sell' auto 'name state sell' auto / minmax(0, 1fr) auto auto;
+    gap: 2px 14px;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .balance tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .balance tbody tr > * {
+    padding: 0;
+    border: 0;
+  }
+  .balance tbody th {
+    grid-area: name;
+  }
+  .balance .qty {
+    grid-area: qty;
+    text-align: center;
+  }
+  .qty small {
+    display: none;
+  }
+  .state {
+    grid-area: state;
+    text-align: center;
+  }
+  .sell {
+    grid-area: sell;
+  }
+  .sell .btn {
+    min-width: 68px;
   }
   .history-filter .input {
     min-width: 0;

@@ -18,6 +18,11 @@ const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   arrow: 'M19 12H5M11 6l-6 6 6 6',
   search: 'M4.5 11a6.5 6.5 0 1013 0a6.5 6.5 0 10-13 0M16 16l4 4',
+  bell: 'M6 16v-5a6 6 0 1112 0v5l2 2H4zM10 21h4',
+  down: 'M7 10l5 5 5-5',
+  panel: 'M12 6l6 6-6 6M6 5v14',
+  up: 'M4 16l5-5 4 4 7-8M15 7h5v5',
+  fall: 'M4 8l5 5 4-4 7 8M15 17h5v-5',
   close: 'M6 6l12 12M18 6L6 18',
 };
 
@@ -88,13 +93,18 @@ export class ColorName {
     @if (image(); as src) {
       <img [src]="src" alt="" />
     } @else {
-      <svg width="40" height="26" viewBox="0 0 40 26" stroke="#4B5563" aria-hidden="true">
+      <svg viewBox="0 0 64 40" aria-hidden="true">
         <path
-          d="M3 5c3 2 7 2 10-2l11 9c3 2 13 1 13 7v1H3z"
           [attr.fill]="store.hex().get(color())"
+          class="upper"
+          d="M9 9.5C12 11.5 16.5 11.5 20 8.5L24.5 5C26 4 27.5 4.3 28.6 5.6C32.5 11 37 15 43 17.2C51 19.7 58 20.5 59.5 28V31.5H5.5C4.6 23.5 5.2 14 9 9.5Z"
         />
-        <path d="M2 20h36v3H4c-1 0-2-1-2-3z" fill="#fff" />
-        <path d="M16 9l3-2M19 11.5l3-2M22 14l3-2" stroke-width="1.2" fill="none" />
+        <path
+          class="shade"
+          d="M9 9.5C5.2 14 4.6 23.5 5.5 31.5H17C17.5 24 15.5 16.5 11.5 10.7ZM43.5 31.5C44 26 47 22.5 52.8 20.7C56.6 22.3 58.9 24.7 59.5 28V31.5Z"
+        />
+        <path class="lace" d="M27 12.5L31.5 8.7M31 16L35.3 12.2M35.5 18.8L39.3 15.2" />
+        <path class="sole" d="M4.5 30.5H60.5C61.2 34 59.5 36.5 56 36.5H9C5.5 36.5 4 34 4.5 30.5Z" />
       </svg>
     }
   `,
@@ -103,8 +113,10 @@ export class ColorName {
       display: inline-flex;
       width: 52px;
       height: 44px;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
       border-radius: 8px;
-      background: #eef1f5;
+      background: #f7f7f8;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
@@ -115,6 +127,28 @@ export class ColorName {
       height: 100%;
       object-fit: cover;
     }
+    svg {
+      width: 40px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .upper,
+    .sole {
+      stroke: #3f3f46;
+      stroke-width: 1.3;
+    }
+    .shade {
+      fill: #18181b;
+      opacity: 0.14;
+    }
+    .lace {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.2;
+    }
+    .sole {
+      fill: #fff;
+    }
   `,
 })
 export class Shoe {
@@ -122,108 +156,6 @@ export class Shoe {
   readonly color = input.required<string>();
   readonly image = input<string>();
 }
-
-/**
- * Stock drawn as a pile of cartons in their own color, like the login artwork.
- * Taking stock out lifts the top carton off.
- */
-@Component({
-  selector: 'app-stack',
-  template: `
-    <svg width="44" [attr.height]="height()" [attr.viewBox]="viewBox()" aria-hidden="true">
-      @for (box of boxes(); track box.key) {
-        <g [attr.transform]="box.move" animate.leave="lift">
-          <path d="M1 12L22 23V29L1 18Z" [attr.fill]="hex()" />
-          <path d="M43 12L22 23V29L43 18Z" [attr.fill]="hex()" />
-          <path d="M43 12L22 23V29L43 18Z" class="shade" />
-          <path d="M22 1L43 12L22 23L1 12Z" [attr.fill]="hex()" />
-          <path d="M22 1L43 12L22 23L1 12Z" class="light" />
-          <path
-            d="M22 1L43 12V18L22 29L1 18V12ZM1 12L22 23L43 12M22 23V29"
-            class="edge"
-            [class.on-dark]="dark()"
-          />
-        </g>
-      } @empty {
-        <path d="M22 7L43 18L22 29L1 18Z" class="none" />
-      }
-    </svg>
-  `,
-  styles: `
-    :host {
-      display: inline-flex;
-      flex-shrink: 0;
-    }
-    svg {
-      overflow: visible;
-    }
-    path {
-      stroke-linejoin: round;
-    }
-    .shade {
-      fill: #0b1530;
-      opacity: 0.22;
-    }
-    .light {
-      fill: #fff;
-      opacity: 0.28;
-    }
-    .edge {
-      fill: none;
-      stroke: #0b1530;
-      stroke-opacity: 0.45;
-      stroke-width: 0.9;
-    }
-    .on-dark {
-      stroke: #fff;
-      stroke-opacity: 0.4;
-    }
-    .none {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.4;
-      stroke-dasharray: 4 3;
-    }
-    .lift {
-      animation: lift 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes lift {
-      to {
-        translate: 0 -22px;
-        opacity: 0;
-      }
-    }
-  `,
-})
-export class Stack {
-  private readonly store = inject(Store);
-  readonly color = input.required<string>();
-  readonly qty = input.required<number>();
-  /** Cartons per drawn box. */
-  readonly unit = input(1);
-  /** Most boxes to draw; the number beside the pile tells the rest. */
-  readonly max = input(40);
-
-  protected readonly hex = computed(() => this.store.hex().get(this.color()) ?? '#fff');
-  /** Dark cartons need light edges, or the pile looks like one block. */
-  protected readonly dark = computed(() => {
-    const [r, g, b] = [1, 3, 5].map((n) => parseInt(this.hex().slice(n, n + 2), 16));
-    return 0.3 * r + 0.6 * g + 0.1 * b < 90;
-  });
-  private readonly total = computed(() => Math.ceil(this.qty() / this.unit()));
-  private readonly count = computed(() => Math.min(this.total(), this.max()));
-  // Keys count down from the top, so it is always the top box that leaves.
-  protected readonly boxes = computed(() =>
-    Array.from({ length: this.count() }, (_, n) => ({
-      key: this.total() - this.count() + n,
-      move: `translate(0 ${-n * BOX})`,
-    })),
-  );
-  private readonly rise = computed(() => Math.max(0, this.count() - 1) * BOX);
-  protected readonly height = computed(() => 30 + this.rise());
-  protected readonly viewBox = computed(() => `0 ${-this.rise()} 44 ${this.height()}`);
-}
-const BOX = 6;
 
 /** First error of a field, once the user has been there. */
 @Component({

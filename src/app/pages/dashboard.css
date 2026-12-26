@@ -1,259 +1,166 @@
-.shelf {
-  background: var(--blue);
-  color: #fff;
-  border-radius: 16px;
-  overflow: hidden;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
-.shelf-head {
+.two {
+  grid-column: span 2;
+}
+.segments button {
+  min-width: 76px;
+}
+.body {
+  padding: 20px;
+}
+.figure {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 40px;
-  padding: 24px 28px 0;
-}
-.shelf h2 {
-  font-size: 17px;
-  font-weight: 500;
-}
-.total {
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 36px;
-  margin: 0 0 8px;
-}
-dt {
-  color: #dbe6fd;
-  font-size: 14px;
-}
-dd {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-}
-.bays {
-  display: flex;
-  gap: 36px;
-  padding: 28px 28px 20px;
-  overflow-x: auto;
-  scrollbar-color: #8fb0f0 transparent;
-}
-.bays:focus-visible {
-  outline-offset: -4px;
-}
-.bay {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-.row {
-  display: flex;
-  gap: 20px;
-  align-items: flex-end;
-  flex: 1;
-}
-.item {
-  flex: 1 0 auto;
-}
-.piles {
-  display: flex;
-  align-items: flex-end;
-}
-.item p {
-  text-align: center;
-  font-weight: 600;
-  margin-top: 8px;
-}
-.pile {
-  position: relative;
-  flex: 1 0 56px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  color: #fff;
-  text-decoration: none;
-  font-size: 14px;
-  line-height: 1.5;
-  border-radius: 8px;
-  padding: 6px 0;
+  gap: 4px 10px;
 }
-.pile:hover {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-}
-.pile:active app-stack {
-  translate: 0 1px;
-}
-.pile b {
-  font-size: 18px;
-  line-height: 1.4;
-  padding: 0 9px;
-  border-radius: 6px;
-}
-.pile.low b {
-  background: #ffc42e;
-  color: #3b2a00;
-}
-.board {
-  align-self: stretch;
-  height: 5px;
-  margin: -6px 0 7px;
-  background: var(--navy);
-}
-.bay h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid rgb(255 255 255 / 0.35);
-  font-size: 15px;
+.figure > b {
+  font-size: 30px;
   font-weight: 600;
+  line-height: 1.4;
 }
-.bay h3 span {
-  font-weight: 400;
+.figure .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
-.key {
-  padding: 12px 28px;
-  background: var(--blue-dark);
-  color: #e6eefe;
-  font-size: 14px;
+app-sales-chart {
+  margin-top: 16px;
 }
-.swatch {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: #ffc42e;
-  vertical-align: -1px;
-  margin-inline-start: 8px;
-}
-
-.stretch {
-  align-items: stretch;
-}
-.stretch .card {
-  display: flex;
-  flex-direction: column;
-}
-ol,
 ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.week {
-  flex: 1;
-  display: flex;
-  gap: clamp(6px, 1.4vw, 16px);
-  min-height: 220px;
-  padding: 40px 20px 20px;
-}
-.week li {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  font-size: 13px;
-  color: var(--muted);
-}
-.week .bar b {
-  position: absolute;
-  inset: -26px 0 auto;
-  text-align: center;
-}
-.week b {
-  color: var(--ink);
-  font-size: 16px;
-}
-.week .track {
-  flex: 1;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-.week .bar {
-  position: relative;
-  width: 100%;
-  max-width: 52px;
-  min-height: 3px;
-  border-radius: 6px 6px 0 0;
-  background: #b9cff7;
-}
-.week .today .bar {
-  background: var(--blue);
-}
-.week .today {
-  color: var(--ink);
-  font-weight: 600;
-}
-.restock li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.restock li:last-child {
-  border-bottom: 0;
-}
-.restock div {
-  flex: 1;
-  min-width: 0;
-}
-.restock b {
-  font-weight: 600;
-}
-.restock .btn {
-  padding: 0 14px;
-  font-size: 14px;
-}
-.more {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  margin-top: auto;
-  padding: 0 20px;
+h3 {
+  margin: 20px 0 10px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
+  font-size: 14px;
   font-weight: 600;
-  text-decoration: none;
 }
 
+/* colors by state */
+.ok {
+  --tone: #17a34a;
+}
+.low {
+  --tone: #e0a100;
+}
+.none {
+  --tone: #e5484d;
+}
+.states {
+  display: flex;
+  gap: 3px;
+  margin: 16px 0 10px;
+}
+.states i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tone);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+}
+.legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.meter {
+  --tone: var(--blue);
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tone) 16%, #fff);
+}
+.meter.low {
+  --tone: #e0a100;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.shares li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.shares b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.shares .meter {
+  flex: 1 0 100%;
+  margin-top: 4px;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.rows li:last-child {
+  border-bottom: 0;
+}
+.rows div {
+  flex: 1;
+  min-width: 0;
+}
+.rows b {
+  font-weight: 600;
+}
+.rows .level {
+  flex: 0 1 170px;
+}
+.level .meter {
+  margin-top: 5px;
+}
+
+@media (max-width: 1199px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
 @media (max-width: 767px) {
-  .shelf-head {
-    padding: 20px 20px 0;
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-  .total {
-    font-size: 40px;
+  .two {
+    grid-column: auto;
   }
-  dl {
-    gap: 10px 24px;
+  .actions {
+    width: 100%;
+    justify-content: space-between;
   }
-  dd {
-    font-size: 17px;
+  .rows li {
+    padding-inline: 16px;
+    gap: 10px;
   }
-  .bays {
-    padding: 20px;
-    gap: 28px;
+  .rows .level {
+    flex-basis: 82px;
   }
-  .key {
-    padding: 12px 20px;
-  }
-  .week {
-    padding: 40px 12px 16px;
-  }
-  .week li {
-    font-size: 12px;
+  .body {
+    padding: 16px;
   }
 }
