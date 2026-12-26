@@ -13,10 +13,20 @@
   --navy: #10224a;
   --bg: #f6f7f9;
   --danger: #b42318;
+  --low: #9a3412;
+  --low-soft: #ffedd5;
+}
+::selection {
+  background: #ffc42e;
+  color: var(--ink);
 }
 body {
   margin: 0;
   background: var(--bg);
+  accent-color: var(--blue);
+  caret-color: var(--blue);
+  scrollbar-color: #b6bfcc transparent;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   font:
     400 15px/1.6 'IBM Plex Sans Arabic',
@@ -25,7 +35,8 @@ body {
 }
 h1 {
   margin: 0;
-  font-size: 26px;
+  text-wrap: balance;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -49,6 +60,13 @@ a:hover {
 }
 .muted {
   color: var(--muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .nowrap {
   white-space: nowrap;
@@ -288,7 +306,43 @@ fieldset {
   color: #1e4a8f;
 }
 
+/* a row of choices where one is on */
+.segments {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #eceff4;
+}
+.segments button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segments button:hover {
+  color: var(--ink);
+}
+.segments button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(17 24 39 / 0.16);
+}
+
 /* tables */
+tbody tr {
+  transition: background 0.15s;
+}
+tbody tr:hover {
+  background: #f9fafc;
+}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -335,6 +389,9 @@ tbody tr:last-child > * {
     gap: 10px 16px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--line);
+  }
+  .stack.three tr {
+    grid-template-columns: 1fr 1fr 1fr;
   }
   .stack tbody tr:last-child {
     border-bottom: 0;

@@ -1,6 +1,8 @@
 <section class="card">
   <div class="card-head">
-    <h2>{{ title() }}</h2>
+    <h2>
+      {{ title() }} <span class="muted">{{ rows().length }}</span>
+    </h2>
     <button type="button" class="btn" (click)="open()"><app-icon name="plus" />{{ add() }}</button>
   </div>
   @if (editing() !== null) {
@@ -57,7 +59,7 @@
       <thead>
         <tr>
           <th scope="col">{{ one() }}</th>
-          <th scope="col">الأصناف</th>
+          <th scope="col">مستخدم في</th>
           <th scope="col">إجراءات</th>
         </tr>
       </thead>
@@ -66,12 +68,12 @@
           <tr>
             <th scope="row">
               @if (kind() === 'colors') {
-                <app-color [name]="a.name" />
+                <span class="swatch-row"><app-stack [color]="a.name" [qty]="2" />{{ a.name }}</span>
               } @else {
                 <bdi>{{ kind() === 'sizes' ? ltr(a.name) : a.name }}</bdi>
               }
             </th>
-            <td>{{ a.uses }}</td>
+            <td [class.muted]="!a.uses">{{ a.uses ? itemsCount(a.uses) : 'غير مستخدم' }}</td>
             <td>
               <span class="row-actions">
                 <button

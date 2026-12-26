@@ -20,6 +20,9 @@
         (click)="showFilters.set(!showFilters())"
       >
         {{ showFilters() ? 'إخفاء الفلاتر' : 'الفلاتر' }}
+        @if (active()) {
+          ({{ active() }})
+        }
       </button>
       <div class="field">
         <label for="fc">الفئة</label>
@@ -88,7 +91,9 @@
               <td data-label="الألوان" class="full">
                 <span class="colors">
                   @for (v of r.item.variants; track v.color) {
-                    <app-color [name]="v.color" />
+                    <span [class.low]="v.qty < r.item.lowAt"
+                      ><app-color [name]="v.color" /> <b>{{ v.qty }}</b></span
+                    >
                   }
                 </span>
               </td>
@@ -100,7 +105,7 @@
                 <b>{{ money(r.item.pairPrice * pairs) }}</b>
               </td>
               <td data-label="كراتين">
-                {{ r.qty }}
+                <b class="qty">{{ r.qty }}</b>
                 @if (r.low) {
                   <span class="chip low">لون ناقص</span>
                 }
@@ -128,11 +133,15 @@
         </tbody>
       </table>
     } @else {
-      <p class="empty">
-        {{
-          store.data().items.length ? 'لا يوجد صنف مطابق للبحث.' : 'لا توجد أصناف بعد. أضف أول صنف.'
-        }}
-      </p>
+      <div class="empty">
+        @if (store.data().items.length) {
+          <p>لا يوجد صنف مطابق للبحث.</p>
+          <button type="button" class="btn" (click)="clear()">مسح البحث والفلاتر</button>
+        } @else {
+          <p>لا توجد أصناف بعد.</p>
+          <a class="btn primary" routerLink="/items/new">إضافة أول صنف</a>
+        }
+      </div>
     }
   </section>
 </div>

@@ -3,11 +3,11 @@ import { FormField, form, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { ltr, money } from '../format';
 import { Item, PAIRS, Store, Variant } from '../store';
-import { ColorName, FieldError, Icon, send } from '../ui';
+import { ColorName, FieldError, Icon, Stack, send } from '../ui';
 
 @Component({
   selector: 'app-item-form',
-  imports: [ColorName, FieldError, FormField, Icon, RouterLink],
+  imports: [ColorName, FieldError, FormField, Icon, RouterLink, Stack],
   templateUrl: './item-form.html',
   styleUrl: './item-form.css',
 })

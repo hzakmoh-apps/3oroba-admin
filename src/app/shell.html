@@ -11,10 +11,14 @@
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: n.path === '/' }"
         (click)="menu.set(false)"
-        ><app-icon [name]="n.icon" />{{ n.label }}</a
-      >
+        ><app-icon [name]="n.icon" />{{ n.label }}
+        @if (n.path === '/stock' && store.low().length; as low) {
+          <span class="badge">{{ low }}<span class="sr-only"> ألوان ناقصة</span></span>
+        }
+      </a>
     }
   </nav>
+  <p class="saved">البيانات محفوظة على هذا المتصفح فقط</p>
   <button type="button" class="logout" (click)="logout()">
     <app-icon name="logout" />تسجيل الخروج
   </button>
@@ -35,7 +39,7 @@
     >
       <app-icon [name]="menu() ? 'close' : 'menu'" [size]="24" />
     </button>
-    <span class="muted">البيانات محفوظة على هذا المتصفح فقط</span>
+    <b>العروبة</b>
   </header>
   <main>
     <router-outlet />

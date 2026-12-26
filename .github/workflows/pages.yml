@@ -1,7 +1,7 @@
 name: Live preview
 on:
   push:
-    branches: [main, feature/1-admin-panel]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

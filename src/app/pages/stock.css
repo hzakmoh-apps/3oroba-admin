@@ -1,17 +1,79 @@
 .cols > .balance {
   flex: 3 1 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.search {
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--line);
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-.qty {
-  font-size: 18px;
+.find {
+  position: relative;
+  flex: 1 1 260px;
 }
-td .btn {
-  min-width: 76px;
-  min-height: 46px;
+.find app-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 16px;
+  color: var(--muted);
+}
+.find .input {
+  min-height: 52px;
+  border-radius: 10px;
+  padding-inline-start: 44px;
   font-size: 16px;
+}
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+.tiles li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 14px 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f4f6fa;
+}
+.tiles li.low {
+  background: #fff6ea;
+}
+.tiles app-stack {
+  min-height: 84px;
+  align-items: flex-end;
+  color: var(--low);
+}
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.4;
+}
+.about b {
+  font-size: 28px;
+  line-height: 1.25;
+}
+.about .chip {
+  margin-top: 4px;
+}
+.tiles .btn {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  font-size: 17px;
+}
+.empty .btn {
+  margin-top: 12px;
+}
+.to-form {
+  display: none;
 }
 .kinds {
   display: flex;
@@ -31,10 +93,32 @@ td .btn {
 .history-filter .input {
   min-width: 170px;
 }
+#history {
+  scroll-margin-top: 72px;
+}
+@media (min-width: 900px) {
+  .record {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (max-width: 899px) {
+  .to-form {
+    display: inline-flex;
+  }
+  .record {
+    scroll-margin-top: 72px;
+  }
+}
 @media (max-width: 480px) {
-  .balance th,
-  .balance td {
-    padding-inline: 10px;
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+  .tiles li {
+    padding: 12px;
+    gap: 12px 8px;
   }
   .history-filter .input {
     min-width: 0;

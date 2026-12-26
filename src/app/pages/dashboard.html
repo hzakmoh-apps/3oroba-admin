@@ -5,75 +5,138 @@
       <p class="muted">{{ today | date: 'EEEE d MMMM y' }}</p>
     </div>
     <div class="actions">
-      <a class="btn" routerLink="/stock">بيع كرتونة</a>
-      <a class="btn primary" routerLink="/items/new"><app-icon name="plus" />إضافة صنف</a>
+      <a class="btn" routerLink="/items/new"><app-icon name="plus" />إضافة صنف</a>
+      <a class="btn primary" routerLink="/stock">بيع كرتونة</a>
     </div>
   </div>
 
-  <div class="kpis">
-    <div class="card">
-      <span class="muted">كراتين في المخزن</span><b>{{ store.total() }}</b
-      ><small class="muted">{{ store.total() * pairs }} جوز</small>
+  <section class="shelf" aria-labelledby="shelf-title">
+    <div class="shelf-head">
+      <div>
+        <h2 id="shelf-title">في المخزن الآن</h2>
+        <p class="total">{{ cartons(store.total()) }}</p>
+      </div>
+      <dl>
+        <div>
+          <dt>قيمة المخزون بالجملة</dt>
+          <dd>{{ money(store.value()) }}</dd>
+        </div>
+        <div>
+          <dt>عدد الأحذية</dt>
+          <dd>{{ num(store.total() * pairs) }} جوز</dd>
+        </div>
+        <div>
+          <dt>{{ itemsCount(store.data().items.length) }}</dt>
+          <dd>{{ colorsCount(store.stock().length) }}</dd>
+        </div>
+      </dl>
     </div>
-    <div class="card">
-      <span class="muted">قيمة المخزون</span><b>{{ money(store.value()) }}</b
-      ><small class="muted">بسعر البيع بالجملة</small>
-    </div>
-    <div class="card">
-      <span class="muted">الأصناف</span><b>{{ store.data().items.length }}</b
-      ><small class="muted">{{ colorsCount(store.stock().length) }}</small>
-    </div>
-    <div class="card" [class.warn]="store.low().length">
-      <span class="muted">ألوان قاربت على النفاد</span><b>{{ store.low().length }}</b
-      ><small class="muted">أقل من حد التنبيه</small>
-    </div>
-  </div>
+    @if (shelf().length) {
+      <div class="bays" tabindex="0" role="group" aria-label="رفوف المخزن حسب الفئة">
+        @for (bay of shelf(); track bay.name) {
+          <div class="bay">
+            <div class="row">
+              @for (item of bay.items; track item.id) {
+                <div class="item">
+                  <div class="piles">
+                    @for (v of item.variants; track v.color) {
+                      <a
+                        class="pile"
+                        routerLink="/stock"
+                        [queryParams]="{ find: item.name + ' ' + v.color }"
+                        [class.low]="v.qty < item.lowAt"
+                      >
+                        <app-stack [color]="v.color" [qty]="v.qty" [unit]="unit()" />
+                        <span class="board"></span>
+                        <b>{{ v.qty }}</b>
+                        <span>{{ v.color }}</span>
+                        <span class="sr-only"
+                          >{{ item.name }}{{ v.qty < item.lowAt ? '، ناقص' : '' }}</span
+                        >
+                      </a>
+                    }
+                  </div>
+                  <p>{{ item.name }}</p>
+                </div>
+              }
+            </div>
+            <h3>
+              {{ bay.name }} <span>{{ cartons(bay.qty) }}</span>
+            </h3>
+          </div>
+        }
+      </div>
+      <p class="key">
+        كل علبة في الرسم = {{ cartons(unit()) }}. <span class="swatch"></span> الرقم الأصفر: أقل من
+        حد التنبيه. اضغط على أي لون لفتحه في المخزون.
+      </p>
+    } @else {
+      <p class="key">المخزن فارغ. أضف أول صنف ثم سجّل الكراتين الواردة.</p>
+    }
+  </section>
 
   <div class="cols stretch">
     <section class="card">
       <div class="card-head">
-        <h2>قاربت على النفاد</h2>
-        <a routerLink="/stock">عرض المخزون</a>
+        <h2>مبيعات آخر 7 أيام</h2>
+        <b>{{ week().total ? cartons(week().total) : 'لا مبيعات' }}</b>
       </div>
-      <ul>
+      <ol class="week">
+        @for (d of week().days; track d.date.getTime()) {
+          <li [class.today]="d.today">
+            <span class="track"
+              ><span class="bar" [style.height.%]="(100 * d.qty) / week().most"
+                ><b>{{ d.qty }}</b></span
+              ></span
+            >
+            <span>{{ d.today ? 'اليوم' : (d.date | date: 'EEEE') }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>يحتاج تجديد</h2>
+        @if (store.low().length) {
+          <span class="chip low">{{ colorsCount(store.low().length) }}</span>
+        }
+      </div>
+      <ul class="restock">
         @for (r of low(); track r.item.id + r.color) {
           <li>
             <app-shoe [color]="r.color" [image]="r.image" />
             <div>
-              <b>{{ r.item.name }}</b>
+              <b>{{ r.item.name }} {{ r.color }}</b>
               <small class="muted"
-                >{{ r.color }}، مقاس <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
+                >{{ r.qty ? 'باقي ' + cartons(r.qty) : 'نفد من المخزن' }}، حد التنبيه
+                {{ r.item.lowAt }}</small
               >
             </div>
-            <span class="chip low">{{ r.qty ? cartons(r.qty) : 'نفد' }}</span>
+            <a
+              class="btn"
+              routerLink="/stock"
+              [queryParams]="{ kind: 'in', item: r.item.id, color: r.color }"
+              [attr.aria-label]="'تسجيل وارد ' + r.item.name + ' ' + r.color"
+              >تسجيل وارد</a
+            >
           </li>
         } @empty {
-          <li class="muted">كل الألوان متوفرة.</li>
+          <li class="muted">كل الألوان فوق حد التنبيه.</li>
         }
       </ul>
-    </section>
-    <section class="card">
-      <div class="card-head">
-        <h2>الكراتين حسب الفئة</h2>
-        <a routerLink="/attributes">إدارة الفئات</a>
-      </div>
-      <div class="card-body">
-        @for (b of bars(); track b.name) {
-          <div>
-            <div class="bar-label">
-              <span>{{ b.name }}</span><b>{{ cartons(b.qty) }}</b>
-            </div>
-            <div class="bar"><div [style.width.%]="b.width"></div></div>
-          </div>
-        }
-      </div>
+      @if (store.low().length > low().length) {
+        <a class="more" routerLink="/stock" [queryParams]="{ only: 'low' }"
+          >عرض كل الناقص<app-icon name="arrow" [size]="18"
+        /></a>
+      }
     </section>
   </div>
 
   <section class="card">
     <div class="card-head">
-      <h2>آخر حركات المخزون</h2>
-      <a routerLink="/stock">كل الحركات</a>
+      <h2>آخر الحركات</h2>
+      <a routerLink="/stock" fragment="history">كل الحركات</a>
     </div>
     <app-move-table [moves]="moves()" />
   </section>

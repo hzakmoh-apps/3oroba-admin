@@ -16,6 +16,8 @@ const ICONS = {
   lock: 'M7 11h10a2 2 0 012 2v5a2 2 0 01-2 2H7a2 2 0 01-2-2v-5a2 2 0 012-2zM8 11V8a4 4 0 018 0v3',
   warn: 'M3 12a9 9 0 1018 0a9 9 0 10-18 0M12 7v6M12 16.5h.01',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  arrow: 'M19 12H5M11 6l-6 6 6 6',
+  search: 'M4.5 11a6.5 6.5 0 1013 0a6.5 6.5 0 10-13 0M16 16l4 4',
   close: 'M6 6l12 12M18 6L6 18',
 };
 
@@ -121,6 +123,108 @@ export class Shoe {
   readonly image = input<string>();
 }
 
+/**
+ * Stock drawn as a pile of cartons in their own color, like the login artwork.
+ * Taking stock out lifts the top carton off.
+ */
+@Component({
+  selector: 'app-stack',
+  template: `
+    <svg width="44" [attr.height]="height()" [attr.viewBox]="viewBox()" aria-hidden="true">
+      @for (box of boxes(); track box.key) {
+        <g [attr.transform]="box.move" animate.leave="lift">
+          <path d="M1 12L22 23V29L1 18Z" [attr.fill]="hex()" />
+          <path d="M43 12L22 23V29L43 18Z" [attr.fill]="hex()" />
+          <path d="M43 12L22 23V29L43 18Z" class="shade" />
+          <path d="M22 1L43 12L22 23L1 12Z" [attr.fill]="hex()" />
+          <path d="M22 1L43 12L22 23L1 12Z" class="light" />
+          <path
+            d="M22 1L43 12V18L22 29L1 18V12ZM1 12L22 23L43 12M22 23V29"
+            class="edge"
+            [class.on-dark]="dark()"
+          />
+        </g>
+      } @empty {
+        <path d="M22 7L43 18L22 29L1 18Z" class="none" />
+      }
+    </svg>
+  `,
+  styles: `
+    :host {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    svg {
+      overflow: visible;
+    }
+    path {
+      stroke-linejoin: round;
+    }
+    .shade {
+      fill: #0b1530;
+      opacity: 0.22;
+    }
+    .light {
+      fill: #fff;
+      opacity: 0.28;
+    }
+    .edge {
+      fill: none;
+      stroke: #0b1530;
+      stroke-opacity: 0.45;
+      stroke-width: 0.9;
+    }
+    .on-dark {
+      stroke: #fff;
+      stroke-opacity: 0.4;
+    }
+    .none {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-dasharray: 4 3;
+    }
+    .lift {
+      animation: lift 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes lift {
+      to {
+        translate: 0 -22px;
+        opacity: 0;
+      }
+    }
+  `,
+})
+export class Stack {
+  private readonly store = inject(Store);
+  readonly color = input.required<string>();
+  readonly qty = input.required<number>();
+  /** Cartons per drawn box. */
+  readonly unit = input(1);
+  /** Most boxes to draw; the number beside the pile tells the rest. */
+  readonly max = input(40);
+
+  protected readonly hex = computed(() => this.store.hex().get(this.color()) ?? '#fff');
+  /** Dark cartons need light edges, or the pile looks like one block. */
+  protected readonly dark = computed(() => {
+    const [r, g, b] = [1, 3, 5].map((n) => parseInt(this.hex().slice(n, n + 2), 16));
+    return 0.3 * r + 0.6 * g + 0.1 * b < 90;
+  });
+  private readonly total = computed(() => Math.ceil(this.qty() / this.unit()));
+  private readonly count = computed(() => Math.min(this.total(), this.max()));
+  // Keys count down from the top, so it is always the top box that leaves.
+  protected readonly boxes = computed(() =>
+    Array.from({ length: this.count() }, (_, n) => ({
+      key: this.total() - this.count() + n,
+      move: `translate(0 ${-n * BOX})`,
+    })),
+  );
+  private readonly rise = computed(() => Math.max(0, this.count() - 1) * BOX);
+  protected readonly height = computed(() => 30 + this.rise());
+  protected readonly viewBox = computed(() => `0 ${-this.rise()} 44 ${this.height()}`);
+}
+const BOX = 6;
+
 /** First error of a field, once the user has been there. */
 @Component({
   selector: 'app-error',
@@ -162,7 +266,7 @@ export const KINDS = { out: 'بيع', in: 'وارد', adj: 'تسوية' };
   selector: 'app-move-table',
   imports: [ColorName, DatePipe],
   template: `
-    <table class="stack">
+    <table class="stack three">
       <thead>
         <tr>
           <th scope="col">الصنف</th>

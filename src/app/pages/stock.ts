@@ -1,14 +1,15 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormField, form, validate } from '@angular/forms/signals';
-import { cartons, ltr, matches } from '../format';
+import { cartons, ltr, matches, money } from '../format';
 import { MoveKind, PAIRS, Store } from '../store';
-import { FieldError, KINDS, MoveTable, Shoe, send } from '../ui';
+import { FieldError, Icon, KINDS, MoveTable, Shoe, Stack, send } from '../ui';
 
 const PAGE = 20;
 
 @Component({
   selector: 'app-stock',
-  imports: [FieldError, FormField, MoveTable, Shoe],
+  imports: [FieldError, FormField, Icon, MoveTable, Shoe, Stack],
   templateUrl: './stock.html',
   styleUrl: './stock.css',
 })
@@ -17,19 +18,46 @@ export class Stock {
   protected readonly pairs = PAIRS;
   protected readonly ltr = ltr;
   protected readonly cartons = cartons;
+  protected readonly money = money;
   protected readonly kinds = Object.entries(KINDS);
 
-  protected readonly find = signal('');
-  protected readonly rows = computed(() =>
-    this.store.stock().filter((r) => matches(`${r.item.name} ${r.color}`, this.find())),
+  /** Links from other pages can fill in the search, the filter or the form. */
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+
+  protected readonly find = signal(this.params.get('find') ?? '');
+  protected readonly only = signal(this.params.get('only') ?? '');
+  protected readonly filters = computed(() => {
+    const stock = this.store.stock();
+    return [
+      { key: '', label: 'الكل', count: stock.length },
+      { key: 'low', label: 'ناقص', count: this.store.low().length },
+      { key: 'none', label: 'نفد', count: stock.filter((r) => !r.qty).length },
+    ];
+  });
+  protected readonly groups = computed(() =>
+    this.store
+      .data()
+      .items.map((item) => ({
+        item,
+        qty: item.variants.reduce((t, v) => t + v.qty, 0),
+        variants: item.variants.filter(
+          (v) =>
+            matches(`${item.name} ${v.color}`, this.find()) &&
+            (this.only() !== 'low' || v.qty < item.lowAt) &&
+            (this.only() !== 'none' || !v.qty),
+        ),
+      }))
+      .filter((g) => g.variants.length),
   );
 
   private readonly blank = () => {
-    const first = this.store.data().items[0];
+    const { items } = this.store.data();
+    const item = items.find((i) => String(i.id) === this.params.get('item')) ?? items[0];
+    const color = item?.variants.find((v) => v.color === this.params.get('color'))?.color;
     return {
-      kind: 'out' as MoveKind,
-      item: String(first?.id ?? ''),
-      color: first?.variants[0].color ?? '',
+      kind: (this.params.get('kind') === 'in' ? 'in' : 'out') as MoveKind,
+      item: String(item?.id ?? ''),
+      color: color ?? item?.variants[0].color ?? '',
       qty: NaN,
       note: '',
     };
@@ -61,6 +89,19 @@ export class Stock {
       .moves.filter((m) => !this.historyItem() || m.itemId === Number(this.historyItem())),
   );
   protected readonly shownHistory = computed(() => this.history().slice(0, this.limit()));
+
+  constructor() {
+    if (this.params.has('item')) afterNextRender(() => this.toForm());
+  }
+
+  protected toForm() {
+    this.f.qty().focusBoundControl();
+  }
+
+  protected clear() {
+    this.find.set('');
+    this.only.set('');
+  }
 
   protected firstColor() {
     this.f.color().value.set(this.item()?.variants[0].color ?? '');
