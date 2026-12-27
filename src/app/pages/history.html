@@ -1,0 +1,32 @@
+<div class="page">
+  <div class="page-title">
+    <div>
+      <h1>سجل الحركات</h1>
+      <p class="muted">كل ما دخل المخزن أو خرج منه، والأحدث أولًا.</p>
+    </div>
+  </div>
+
+  <section class="card" aria-label="الحركات">
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="نوع الحركة">
+        @for (o of filters(); track o.key) {
+          <button type="button" [attr.aria-pressed]="kind() === o.key" (click)="show(o.key)">
+            {{ o.label }} <span>{{ o.count }}</span>
+          </button>
+        }
+      </div>
+      <div class="find">
+        <select class="input" aria-label="الصنف" (change)="pickItem($event)">
+          <option value="">كل الأصناف</option>
+          @for (i of store.data().items; track i.id) {
+            <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <app-move-table [moves]="shown()" />
+    @if (moves().length > limit()) {
+      <p class="empty"><button type="button" class="btn" (click)="more()">عرض المزيد</button></p>
+    }
+  </section>
+</div>

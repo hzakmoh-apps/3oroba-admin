@@ -12,7 +12,6 @@ interface Link {
   path: string;
   label: string;
   only?: string;
-  fragment?: string;
 }
 
 @Component({
@@ -32,14 +31,23 @@ export class Shell {
   protected readonly rail = signal(localStorage.getItem(RAIL) === '1');
   protected readonly closed = signal<string[]>([]);
 
-  protected readonly groups: { label: string; icon: 'stock' | 'item'; links: Link[] }[] = [
+  protected readonly groups: { label: string; icon: 'stock' | 'item' | 'bill'; links: Link[] }[] = [
     {
       label: 'المخزون',
       icon: 'stock',
       links: [
         { path: '/stock', label: 'الرصيد الحالي' },
         { path: '/stock', only: 'low', label: 'الألوان الناقصة' },
-        { path: '/stock', fragment: 'history', label: 'سجل الحركات' },
+        { path: '/stock/record', label: 'تسجيل كمية' },
+        { path: '/stock/history', label: 'سجل الحركات' },
+      ],
+    },
+    {
+      label: 'الفواتير',
+      icon: 'bill',
+      links: [
+        { path: '/bills', label: 'كل الفواتير' },
+        { path: '/bills/new', label: 'فاتورة جديدة' },
       ],
     },
     {
@@ -61,24 +69,22 @@ export class Shell {
   );
   /** The menu entry of the open page. */
   protected readonly here = computed((): Link & { group?: string } => {
-    const { root, queryParams, fragment } = this.router.parseUrl(this.url());
+    const { root, queryParams } = this.router.parseUrl(this.url());
     const path = '/' + (root.children['primary']?.segments.map((s) => s.path).join('/') ?? '');
     if (path === '/') return { path, label: 'لوحة التحكم' };
     if (path === '/attributes') return { path, label: 'الفئات والخصائص' };
     for (const { label: group, links } of this.groups) {
       const own = links.filter((l) => l.path === path);
-      const link =
-        own.find((l) => l.fragment && l.fragment === fragment) ??
-        own.find((l) => l.only && l.only === queryParams['only']) ??
-        own[0];
+      const link = own.find((l) => l.only && l.only === queryParams['only']) ?? own[0];
       if (link) return { ...link, group };
     }
+    if (path.startsWith('/bills/')) return { path: '/bills', label: 'فاتورة', group: 'الفواتير' };
     return { path: '/items', label: 'تعديل صنف', group: 'الأصناف' };
   });
 
   protected isHere(l: Link) {
     const h = this.here();
-    return h.path === l.path && h.only === l.only && h.fragment === l.fragment;
+    return h.path === l.path && h.only === l.only;
   }
 
   protected toggleRail() {

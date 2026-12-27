@@ -12,7 +12,8 @@
           </button>
         }
       </div>
-      <a class="btn primary" routerLink="/stock">بيع كرتونة</a>
+      <a class="btn" routerLink="/stock">بيع كرتونة</a>
+      <a class="btn primary" routerLink="/bills/new">فاتورة جديدة</a>
     </div>
   </div>
 
@@ -127,7 +128,7 @@
             </div>
             <a
               class="btn"
-              routerLink="/stock"
+              routerLink="/stock/record"
               [queryParams]="{ kind: 'in', item: r.item.id, color: r.color }"
               [attr.aria-label]="'تسجيل وارد ' + r.item.name + ' ' + r.color"
               >تسجيل وارد</a
@@ -143,7 +144,7 @@
   <section class="card">
     <div class="card-head">
       <h2>آخر الحركات</h2>
-      <a routerLink="/stock" fragment="history">كل الحركات</a>
+      <a routerLink="/stock/history">كل الحركات</a>
     </div>
     <app-move-table [moves]="moves()" />
   </section>

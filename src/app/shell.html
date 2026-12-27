@@ -50,7 +50,6 @@
             <a
               [routerLink]="l.path"
               [queryParams]="l.only ? { only: l.only } : null"
-              [fragment]="l.fragment"
               [class.active]="isHere(l)"
               [attr.aria-current]="isHere(l) ? 'page' : null"
               (click)="menu.set(false)"

@@ -7,6 +7,8 @@ const ICONS = {
   dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z',
   item: 'M3 16v-6c2 1.5 4 1.2 5-1l6 4.5c1.5 1 7 .5 7 3.5v1H3zM3 20h18',
   stock: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
+  bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  print: 'M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z',
   tag: 'M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01',
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   plus: 'M12 5v14M5 12h14',

@@ -31,6 +31,46 @@ export interface Move {
   at: string;
   note: string;
 }
+export interface BillLine {
+  itemId: number;
+  name: string;
+  qty: number;
+  /** For one carton. */
+  price: number;
+  /** Percent. */
+  discount: number;
+  total: number;
+}
+/** A copy of everything printed, so that later changes to items never change an old bill. */
+export interface Bill {
+  no: number;
+  at: string;
+  cashier: string;
+  seller: string;
+  customer: string;
+  code: number;
+  phone: string;
+  mobile: string;
+  address: string;
+  /** What the customer owed before this bill. */
+  previous: number;
+  lastPaid: number;
+  lastPaidAt: string;
+  lines: BillLine[];
+  total: number;
+  paid: number;
+}
+export type BillDraft = Pick<
+  Bill,
+  'cashier' | 'seller' | 'customer' | 'phone' | 'mobile' | 'address' | 'previous' | 'paid'
+> & { lines: { itemId: number; color: string; qty: number; discount: number }[] };
+export interface Customer extends Pick<
+  Bill,
+  'code' | 'phone' | 'mobile' | 'address' | 'lastPaid' | 'lastPaidAt'
+> {
+  name: string;
+  balance: number;
+}
 export interface Attr {
   name: string;
   hex?: string;
@@ -39,6 +79,10 @@ export type AttrKind = 'categories' | 'brands' | 'colors' | 'sizes';
 export interface Data {
   items: Item[];
   moves: Move[];
+  /** Newest first. */
+  bills: Bill[];
+  /** The shop's phone, printed on bills. */
+  phone: string;
   categories: Attr[];
   brands: Attr[];
   colors: Attr[];
@@ -51,6 +95,11 @@ interface Toast {
   /** Set on one-tap sales, so that repeated taps add up to one sale. */
   sale?: string;
 }
+
+/** Whole pounds, so that the total can be written in words. */
+export const lineTotal = (qty: number, price: number, discount: number) =>
+  Math.round(qty * price * (1 - discount / 100));
+export const balanceOf = (b: Bill) => b.previous + b.total - b.paid;
 
 const FIELD = { categories: 'category', brands: 'brand', sizes: 'sizes' } as const;
 
@@ -73,6 +122,22 @@ export class Store {
     this.stock().reduce((t, r) => t + r.qty * r.item.pairPrice * PAIRS, 0),
   );
   readonly hex = computed(() => new Map(this.data().colors.map((c) => [c.name, c.hex ?? '#fff'])));
+
+  /** Known from their bills, by name. */
+  readonly customers = computed(() => {
+    const all = new Map<string, Customer>();
+    for (const b of this.data().bills) {
+      const known = all.get(norm(b.customer));
+      if (!known) {
+        const { customer: name, code, phone, mobile, address } = b;
+        const last = b.paid
+          ? { lastPaid: b.paid, lastPaidAt: b.at }
+          : { lastPaid: b.lastPaid, lastPaidAt: b.lastPaidAt };
+        all.set(norm(name), { name, code, phone, mobile, address, balance: balanceOf(b), ...last });
+      }
+    }
+    return all;
+  });
 
   constructor() {
     // Another open tab changed the data: take it, so that this tab does not overwrite it.
@@ -135,6 +200,52 @@ export class Store {
         sale,
       },
     );
+  }
+
+  /** Saves a bill and takes its cartons out of stock, or changes nothing when any are missing. */
+  addBill(draft: BillDraft): Bill | undefined {
+    const d = this.data();
+    const at = new Date().toISOString();
+    const no = (d.bills[0]?.no ?? 0) + 1;
+    const lines: BillLine[] = [];
+    let { items, moves } = d;
+    for (const { itemId, color, qty, discount } of draft.lines) {
+      const item = items.find((i) => i.id === itemId);
+      const variant = item?.variants.find((v) => v.color === color);
+      if (!item || !variant || !Number.isInteger(qty) || qty < 1 || qty > variant.qty) return;
+      const left = variant.qty - qty;
+      const price = item.pairPrice * PAIRS;
+      const total = lineTotal(qty, price, discount);
+      lines.push({ itemId, name: `${item.name} ${color}`, qty, price, discount, total });
+      const variants = item.variants.map((v) => (v === variant ? { ...v, qty: left } : v));
+      items = items.map((i) => (i === item ? { ...i, variants } : i));
+      const note = `فاتورة رقم ${no}`;
+      const sold = { itemId, itemName: item.name, color, kind: 'out' as const, qty: -qty };
+      moves = [{ ...sold, left, at, note }, ...moves];
+    }
+    if (!lines.length) return;
+    const known = this.customers().get(norm(draft.customer));
+    const bill: Bill = {
+      ...draft,
+      customer: draft.customer.trim(),
+      no,
+      at,
+      code: known?.code ?? this.customers().size + 1,
+      lastPaid: known?.lastPaid ?? 0,
+      lastPaidAt: known?.lastPaidAt ?? '',
+      lines,
+      total: lines.reduce((t, l) => t + l.total, 0),
+    };
+    const saved = this.commit(
+      { ...d, items, moves, bills: [bill, ...d.bills] },
+      { title: `تم حفظ الفاتورة رقم ${no}`, info: 'تم خصم الكراتين من المخزون', undo: d },
+    );
+    return saved ? bill : undefined;
+  }
+
+  savePhone(phone: string): boolean {
+    const d = this.data();
+    return this.commit({ ...d, phone }, { title: 'تم حفظ رقم تليفون المحل', info: '', undo: d });
   }
 
   /** Stock counts always come from the store: the form cannot change them. */
@@ -250,7 +361,8 @@ export class Store {
 function load(): Data {
   try {
     const saved = localStorage.getItem(KEY);
-    if (saved) return JSON.parse(saved);
+    // Data saved before bills existed has neither of these two.
+    if (saved) return { bills: [], phone: '', ...JSON.parse(saved) };
   } catch {
     // Unreadable data: start from the sample.
   }
@@ -342,6 +454,8 @@ function sample(): Data {
   return {
     items,
     moves,
+    bills: [],
+    phone: '',
     categories: [{ name: 'بناتي' }, { name: 'رجالي' }, { name: 'بيبي' }],
     brands: [{ name: 'نور' }],
     sizes: [{ name: '22–26' }, { name: '32–36' }, { name: '42–46' }],

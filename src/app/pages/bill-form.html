@@ -1,0 +1,178 @@
+<form class="page" (submit)="save($event)" novalidate>
+  <div class="page-title">
+    <div>
+      <h1>فاتورة جديدة</h1>
+      <p class="muted">عند الحفظ تخرج الكراتين من المخزون وتظهر الفاتورة جاهزة للطباعة.</p>
+    </div>
+    <a class="btn" routerLink="/bills">إلغاء</a>
+  </div>
+
+  <div class="cols">
+    <div class="page wide">
+      <section class="card">
+        <div class="card-head"><h2>العميل</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="customer">اسم العميل</label>
+            <input
+              id="customer"
+              class="input"
+              type="text"
+              list="customers"
+              autocomplete="off"
+              [formField]="f.customer"
+              [attr.aria-invalid]="f.customer().touched() && f.customer().invalid()"
+              (change)="customerChanged()"
+            />
+            <datalist id="customers">
+              @for (c of store.customers().values(); track c.code) {
+                <option [value]="c.name"></option>
+              }
+            </datalist>
+            <app-error [field]="f.customer" />
+          </div>
+          @if (known(); as c) {
+            <p class="note" role="status">
+              عميل سابق، كوده {{ c.code }}، والباقي عليه {{ money(c.balance) }}.
+            </p>
+          }
+          <div class="grid">
+            <div class="field">
+              <label for="mobile">الموبايل (اختياري)</label>
+              <input id="mobile" class="input" type="tel" dir="ltr" [formField]="f.mobile" />
+            </div>
+            <div class="field">
+              <label for="phone">التليفون (اختياري)</label>
+              <input id="phone" class="input" type="tel" dir="ltr" [formField]="f.phone" />
+            </div>
+            <div class="field">
+              <label for="address">العنوان (اختياري)</label>
+              <input id="address" class="input" type="text" [formField]="f.address" />
+            </div>
+            <div class="field">
+              <label for="seller">اسم المندوب (اختياري)</label>
+              <input id="seller" class="input" type="text" [formField]="f.seller" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>الأصناف</h2></div>
+        <ol class="lines">
+          @for (l of f.lines; track l; let n = $index) {
+            <li>
+              <div class="field what">
+                <label [for]="'stock' + n">الصنف واللون</label>
+                <select
+                  class="input"
+                  [id]="'stock' + n"
+                  [formField]="l.stock"
+                  [attr.aria-invalid]="l.stock().touched() && l.stock().invalid()"
+                >
+                  <option value="">اختر الصنف</option>
+                  @for (s of stock(); track s[0]) {
+                    <option [value]="s[0]" [disabled]="!s[1].qty">
+                      {{ s[1].name + '، رصيد ' + s[1].qty }}
+                    </option>
+                  }
+                </select>
+                <app-error [field]="l.stock" />
+              </div>
+              <div class="field">
+                <label [for]="'qty' + n">الكراتين</label>
+                <input
+                  class="input"
+                  type="number"
+                  inputmode="numeric"
+                  [id]="'qty' + n"
+                  [formField]="l.qty"
+                  [attr.aria-invalid]="l.qty().touched() && l.qty().invalid()"
+                />
+                <app-error [field]="l.qty" />
+              </div>
+              <div class="field">
+                <label [for]="'discount' + n">الخصم %</label>
+                <input
+                  class="input"
+                  type="number"
+                  step="any"
+                  inputmode="decimal"
+                  [id]="'discount' + n"
+                  [formField]="l.discount"
+                  [attr.aria-invalid]="l.discount().touched() && l.discount().invalid()"
+                />
+                <app-error [field]="l.discount" />
+              </div>
+              <div class="sum">
+                <small class="muted"
+                  >الكرتونة {{ money(stock().get(l.stock().value())?.price ?? 0) }}</small
+                >
+                <b>{{ money(totals().each[n]) }}</b>
+              </div>
+              <button
+                type="button"
+                class="icon-btn danger"
+                [disabled]="f.lines.length === 1"
+                [attr.aria-label]="'حذف السطر ' + (n + 1)"
+                (click)="remove(n)"
+              >
+                <app-icon name="trash" />
+              </button>
+            </li>
+          }
+        </ol>
+        <p class="add">
+          <button type="button" class="btn" (click)="add()">
+            <app-icon name="plus" />إضافة صنف آخر
+          </button>
+        </p>
+      </section>
+    </div>
+
+    <section class="card pay">
+      <div class="card-head"><h2>الحساب</h2></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="previous">الرصيد السابق على العميل (جنيه)</label>
+          <input
+            id="previous"
+            class="input"
+            type="number"
+            inputmode="numeric"
+            [formField]="f.previous"
+            [attr.aria-invalid]="f.previous().touched() && f.previous().invalid()"
+          />
+          <app-error [field]="f.previous" />
+        </div>
+        <div class="field">
+          <label for="paid">المدفوع الآن (جنيه)</label>
+          <input
+            id="paid"
+            class="input"
+            type="number"
+            inputmode="numeric"
+            [formField]="f.paid"
+            [attr.aria-invalid]="f.paid().touched() && f.paid().invalid()"
+          />
+          <app-error [field]="f.paid" />
+        </div>
+        <dl>
+          <div>
+            <dt>إجمالي الفاتورة</dt>
+            <dd>{{ money(totals().bill) }}</dd>
+          </div>
+          <div>
+            <dt>إجمالي الحساب</dt>
+            <dd>{{ money(totals().account) }}</dd>
+          </div>
+          <div class="left">
+            <dt>الباقي على العميل</dt>
+            <dd>{{ money(totals().left) }}</dd>
+          </div>
+        </dl>
+        <button type="submit" class="btn primary">حفظ وعرض الفاتورة</button>
+      </div>
+    </section>
+  </div>
+</form>
