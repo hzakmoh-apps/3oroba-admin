@@ -45,7 +45,7 @@
               </td>
               <td data-label="المدفوع" class="nowrap">{{ money(b.paid) }}</td>
               <td data-label="الباقي على العميل" class="nowrap">{{ money(balanceOf(b)) }}</td>
-              <td class="full">
+              <td class="full to-end">
                 <a
                   class="btn soft"
                   [routerLink]="['/bills', b.no]"

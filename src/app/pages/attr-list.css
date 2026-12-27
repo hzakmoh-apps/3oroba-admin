@@ -26,14 +26,15 @@ h3 {
   cursor: pointer;
 }
 .row-actions {
-  display: flex;
+  display: inline-flex;
   gap: 4px;
 }
 th:first-child {
-  width: 45%;
+  width: 40%;
 }
 th,
 td {
+  white-space: nowrap;
   padding-block: 8px;
 }
 h2 .muted {

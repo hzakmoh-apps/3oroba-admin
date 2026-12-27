@@ -222,7 +222,7 @@ li .active::before {
 }
 
 /* narrow sidebar */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   :host.rail aside {
     width: 76px;
   }
@@ -276,7 +276,7 @@ header {
   gap: 12px;
   height: 70px;
   box-sizing: border-box;
-  padding: 0 clamp(16px, 3vw, 36px);
+  padding: 0 var(--gutter);
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
@@ -333,12 +333,8 @@ header .input {
   text-align: center;
 }
 main {
-  padding: 28px clamp(16px, 3vw, 36px) 36px;
+  padding: 28px var(--gutter) 40px;
   min-width: 0;
-  width: 100%;
-  max-width: 1480px;
-  box-sizing: border-box;
-  margin: 0 auto;
 }
 .toast-area {
   position: sticky;
@@ -372,7 +368,7 @@ main {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   header {
     height: 60px;
     gap: 4px;

@@ -17,8 +17,8 @@
     </div>
   </div>
 
-  <div class="grid">
-    <section class="card two">
+  <div class="split">
+    <section class="card">
       <div class="card-head">
         <h2>المبيعات</h2>
         <span class="muted">آخر {{ period().label }}</span>
@@ -81,27 +81,6 @@
 
     <section class="card">
       <div class="card-head">
-        <h2>الأكثر مبيعًا</h2>
-        <span class="muted">آخر {{ period().label }}</span>
-      </div>
-      <ul class="rows">
-        @for (r of best(); track r.item.id) {
-          <li>
-            <app-shoe [color]="r.item.variants[0].color" [image]="r.item.variants[0].image" />
-            <div>
-              <b>{{ r.item.name }}</b>
-              <small class="muted">{{ money(r.item.pairPrice * pairs) }} للكرتونة</small>
-            </div>
-            <span class="nowrap">{{ cartons(r.sold) }}</span>
-          </li>
-        } @empty {
-          <li class="muted">لا مبيعات في هذه الفترة.</li>
-        }
-      </ul>
-    </section>
-
-    <section class="card two">
-      <div class="card-head">
         <h2>يحتاج تجديد</h2>
         @if (store.low().length) {
           <a routerLink="/stock" [queryParams]="{ only: 'low' }"
@@ -136,6 +115,27 @@
           </li>
         } @empty {
           <li class="muted">كل الألوان فوق حد التنبيه.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>الأكثر مبيعًا</h2>
+        <span class="muted">آخر {{ period().label }}</span>
+      </div>
+      <ul class="rows">
+        @for (r of best(); track r.item.id) {
+          <li>
+            <app-shoe [color]="r.item.variants[0].color" [image]="r.item.variants[0].image" />
+            <div>
+              <b>{{ r.item.name }}</b>
+              <small class="muted">{{ money(r.item.pairPrice * pairs) }} للكرتونة</small>
+            </div>
+            <span class="nowrap">{{ cartons(r.sold) }}</span>
+          </li>
+        } @empty {
+          <li class="muted">لا مبيعات في هذه الفترة.</li>
         }
       </ul>
     </section>
