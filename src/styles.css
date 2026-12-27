@@ -402,6 +402,46 @@ fieldset {
   color: #1d4ed8;
 }
 
+/* the row of tabs and search above a table */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  min-height: 60px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.find {
+  position: relative;
+  flex: 0 1 240px;
+  margin-inline-end: 8px;
+}
+.find app-icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 12px;
+  color: var(--muted);
+}
+.find .input {
+  min-height: 42px;
+  padding-inline-start: 38px;
+}
+@media (max-width: 767px) {
+  .tools {
+    padding-bottom: 12px;
+  }
+  .find {
+    flex: 1 1 100%;
+    margin: 12px 8px 0;
+  }
+  .tabs button {
+    gap: 5px;
+    padding: 0 7px;
+  }
+}
+
 /* tables */
 tbody tr {
   transition: background 0.15s;
@@ -491,5 +531,20 @@ tbody tr:last-child > * {
   .btn,
   .segments button {
     min-height: 44px;
+  }
+}
+
+/* only the bill goes on paper */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  app-shell :is(aside, header, .toast-area),
+  .no-print {
+    display: none !important;
+  }
+  app-shell main {
+    padding: 0 !important;
   }
 }

@@ -1,180 +1,98 @@
 <div class="page">
   <div class="page-title">
     <div>
-      <h1>المخزون</h1>
-      <p class="muted">
-        {{ cartons(store.total()) }}. اضغط «بيع» لخصم كرتونة، واضغط مرة أخرى لكرتونة ثانية.
-      </p>
+      <h1>الرصيد الحالي</h1>
+      <p class="muted">{{ cartons(store.total()) }}. كل ضغطة على «بيع» تخصم كرتونة واحدة.</p>
     </div>
     @if (store.stock().length) {
-      <button type="button" class="btn to-form" (click)="toForm()">
-        <app-icon name="plus" />تسجيل كمية
-      </button>
+      <a class="btn primary" routerLink="/stock/record"><app-icon name="plus" />تسجيل كمية</a>
     }
   </div>
 
-  <div class="cols">
-    <section class="card balance" aria-label="الرصيد الحالي">
-      <div class="tools">
-        <div class="tabs" role="group" aria-label="عرض">
-          @for (o of filters(); track o.key) {
-            <button type="button" [attr.aria-pressed]="only() === o.key" (click)="show(o.key)">
-              {{ o.label }} <span>{{ o.count }}</span>
-            </button>
-          }
-        </div>
-        <div class="find">
-          <app-icon name="search" [size]="18" />
-          <input
-            class="input"
-            type="search"
-            aria-label="ابحث بالاسم أو اللون"
-            placeholder="مثال: رجالي أسود"
-            [value]="find()"
-            (input)="find.set($any($event.target).value)"
-          />
-        </div>
+  <section class="card balance" aria-label="الرصيد الحالي">
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="عرض">
+        @for (o of filters(); track o.key) {
+          <button type="button" [attr.aria-pressed]="only() === o.key" (click)="show(o.key)">
+            {{ o.label }} <span>{{ o.count }}</span>
+          </button>
+        }
       </div>
+      <div class="find">
+        <app-icon name="search" [size]="18" />
+        <input
+          class="input"
+          type="search"
+          aria-label="ابحث بالاسم أو اللون"
+          placeholder="مثال: رجالي أسود"
+          [value]="find()"
+          (input)="find.set($any($event.target).value)"
+        />
+      </div>
+    </div>
 
-      @if (rows().length) {
-        <table>
-          <thead>
+    @if (rows().length) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">الصنف</th>
+            <th scope="col">الكرتونة</th>
+            <th scope="col">الرصيد</th>
+            <th scope="col">الحالة</th>
+            <th scope="col"><span class="sr-only">بيع</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.item.id + r.color) {
             <tr>
-              <th scope="col">الصنف</th>
-              <th scope="col">الكرتونة</th>
-              <th scope="col">الرصيد</th>
-              <th scope="col">الحالة</th>
-              <th scope="col"><span class="sr-only">بيع</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of rows(); track r.item.id + r.color) {
-              <tr>
-                <th scope="row">
-                  <span class="with-shoe">
-                    <app-shoe [color]="r.color" [image]="r.image" />
-                    <span
-                      >{{ r.item.name }}
-                      <small class="muted"
-                        ><app-color [name]="r.color" />
-                        <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
-                      ></span
-                    >
-                  </span>
-                </th>
-                <td class="price nowrap">{{ money(r.item.pairPrice * pairs) }}</td>
-                <td class="qty">
-                  <b>{{ r.qty }}</b> <small class="muted">{{ r.qty * pairs }} جوز</small>
-                </td>
-                <td class="state">
-                  @if (!r.qty) {
-                    <span class="chip none">نفد</span>
-                  } @else if (r.qty < r.item.lowAt) {
-                    <span class="chip low">ناقص</span>
-                  } @else {
-                    <span class="chip ok">متوفر</span>
-                  }
-                </td>
-                <td class="sell">
-                  <button
-                    type="button"
-                    class="btn soft"
-                    [disabled]="!r.qty"
-                    [attr.aria-label]="'بيع كرتونة ' + r.item.name + ' ' + r.color"
-                    (click)="store.sell(r.item.id, r.color)"
+              <th scope="row">
+                <span class="with-shoe">
+                  <app-shoe [color]="r.color" [image]="r.image" />
+                  <span
+                    >{{ r.item.name }}
+                    <small class="muted"
+                      ><app-color [name]="r.color" /> <bdi dir="ltr">{{ r.item.sizes }}</bdi></small
+                    ></span
                   >
-                    بيع
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      } @else {
-        <div class="empty">
-          @if (store.stock().length) {
-            <p>لا يوجد لون مطابق.</p>
-            <button type="button" class="btn" (click)="find.set(''); show('')">عرض الكل</button>
-          } @else {
-            <p>أضف صنفًا أولًا ليظهر رصيده هنا.</p>
-          }
-        </div>
-      }
-    </section>
-
-    @if (store.stock().length) {
-      <section class="card record">
-        <div class="card-head"><h2>تسجيل كمية</h2></div>
-        <form class="card-body" (submit)="save($event)" novalidate>
-          <fieldset>
-            <legend class="label">نوع الحركة</legend>
-            <div class="kinds">
-              @for (k of kinds; track k[0]) {
-                <label class="option"
-                  ><input type="radio" [value]="k[0]" [formField]="f.kind" />{{ k[1] }}</label
+                </span>
+              </th>
+              <td class="price nowrap">{{ money(r.item.pairPrice * pairs) }}</td>
+              <td class="qty">
+                <b>{{ r.qty }}</b> <small class="muted">{{ r.qty * pairs }} جوز</small>
+              </td>
+              <td class="state">
+                @if (!r.qty) {
+                  <span class="chip none">نفد</span>
+                } @else if (r.qty < r.item.lowAt) {
+                  <span class="chip low">ناقص</span>
+                } @else {
+                  <span class="chip ok">متوفر</span>
+                }
+              </td>
+              <td class="sell">
+                <button
+                  type="button"
+                  class="btn soft"
+                  [disabled]="!r.qty"
+                  [attr.aria-label]="'بيع كرتونة ' + r.item.name + ' ' + r.color"
+                  (click)="store.sell(r.item.id, r.color)"
                 >
-              }
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="item">الصنف</label>
-            <select id="item" class="input" [formField]="f.item" (change)="firstColor()">
-              @for (i of store.data().items; track i.id) {
-                <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="color">اللون</label>
-            <select id="color" class="input" [formField]="f.color">
-              @for (v of item()?.variants; track v.color) {
-                <option [value]="v.color">{{ v.color }} (الرصيد {{ v.qty }})</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="qty">{{
-              f.kind().value() === 'adj' ? 'العدد الفعلي في المخزن (كرتونة)' : 'عدد الكراتين'
-            }}</label>
-            <input
-              id="qty"
-              class="input"
-              type="number"
-              inputmode="numeric"
-              [formField]="f.qty"
-              [attr.aria-invalid]="f.qty().touched() && f.qty().invalid()"
-            />
-            <app-error [field]="f.qty" />
-          </div>
-          @if (f.qty().value() > 0) {
-            <div class="note" aria-live="polite">{{ f.qty().value() * pairs }} جوز</div>
+                  بيع <span class="wide-only">كرتونة</span>
+                </button>
+              </td>
+            </tr>
           }
-          <div class="field">
-            <label for="note">ملاحظة (اختياري)</label>
-            <input id="note" class="input" type="text" [formField]="f.note" />
-          </div>
-          <button type="submit" class="btn primary">حفظ الحركة</button>
-        </form>
-      </section>
-    }
-  </div>
-
-  <section class="card" id="history">
-    <div class="card-head">
-      <h2>سجل الحركات</h2>
-      <div class="history-filter">
-        <label class="label" for="hf">الصنف</label>
-        <select id="hf" class="input" (change)="filterHistory($event)">
-          <option value="">كل الأصناف</option>
-          @for (i of store.data().items; track i.id) {
-            <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
-          }
-        </select>
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty">
+        @if (store.stock().length) {
+          <p>لا يوجد لون مطابق.</p>
+          <button type="button" class="btn" (click)="find.set(''); show('')">عرض الكل</button>
+        } @else {
+          <p>أضف صنفًا أولًا ليظهر رصيده هنا.</p>
+        }
       </div>
-    </div>
-    <app-move-table [moves]="shownHistory()" />
-    @if (history().length > limit()) {
-      <p class="empty"><button type="button" class="btn" (click)="more()">عرض المزيد</button></p>
     }
   </section>
 </div>

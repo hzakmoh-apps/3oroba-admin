@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { cartons, matches } from './format';
+import { cartons, inWords, matches } from './format';
 import { salesOf } from './sales';
-import { Move, Store } from './store';
+import { BillDraft, Move, Store } from './store';
 
 describe('Store', () => {
   let store: Store;
@@ -106,6 +106,83 @@ describe('Store', () => {
     expect(qty(1, 'أسود')).toBe(24);
     expect(store.toast()?.undo).toBeUndefined();
   });
+
+  const draft = (over: Partial<BillDraft> = {}): BillDraft => ({
+    cashier: 'admin',
+    seller: '',
+    customer: 'مجدي عمر',
+    phone: '',
+    mobile: '',
+    address: '',
+    previous: 1000,
+    paid: 0,
+    lines: [
+      { itemId: 1, color: 'أسود', qty: 2, discount: 0 },
+      { itemId: 3, color: 'رمادي', qty: 3, discount: 10 },
+    ],
+    ...over,
+  });
+
+  it('saves a bill, takes it out of stock and undoes both', () => {
+    const before = store.data().moves.length;
+    const bill = store.addBill(draft())!;
+    expect(bill).toMatchObject({ no: 1, code: 1, total: 1700 + 1418 });
+    expect([qty(1, 'أسود'), qty(3, 'رمادي')]).toEqual([22, 17]);
+    expect(store.data().moves[0]).toMatchObject({ kind: 'out', qty: -3, left: 17 });
+    expect(store.data().moves.length).toBe(before + 2);
+    store.undo();
+    expect([store.total(), store.data().bills.length]).toEqual([198, 0]);
+  });
+
+  it('refuses a bill for more than the stock, even split over two lines', () => {
+    const half = { itemId: 5, color: 'وردي', qty: 2, discount: 0 };
+    expect(store.addBill(draft({ lines: [half, half] }))).toBeUndefined();
+    expect(store.addBill(draft({ lines: [] }))).toBeUndefined();
+    expect([store.total(), store.data().bills.length]).toEqual([198, 0]);
+  });
+
+  it('remembers a customer, what is left and the last payment', () => {
+    const lines = [{ itemId: 1, color: 'أسود', qty: 1, discount: 0 }];
+    const first = store.addBill(draft({ lines, paid: 500, mobile: '0100' }))!;
+    store.addBill(draft({ lines, customer: 'مجدى  عمر', previous: 1350 }));
+    store.addBill(draft({ lines, customer: 'سعيد' }));
+    expect(store.customers().get('مجدي عمر')).toMatchObject({
+      code: 1,
+      balance: 2200,
+      lastPaid: 500,
+      lastPaidAt: first.at,
+    });
+    expect(store.data().bills.map((b) => [b.no, b.code])).toEqual([
+      [3, 2],
+      [2, 1],
+      [1, 1],
+    ]);
+  });
+
+  it('opens data saved before bills existed', () => {
+    const { bills, phone, ...old } = store.data();
+    localStorage.setItem('oroba.v1', JSON.stringify(old));
+    TestBed.resetTestingModule();
+    store = TestBed.inject(Store);
+    expect([store.data().bills, store.data().phone]).toEqual([[], '']);
+    expect(store.addBill(draft())?.no).toBe(1);
+  });
+});
+
+it('writes pounds in words', () => {
+  const words: [number, string][] = [
+    [0, 'صفر جنيه'],
+    [5, 'خمسة جنيهات'],
+    [12, 'اثنا عشر جنيهًا'],
+    [100, 'مئة جنيه'],
+    [850, 'ثمانمئة وخمسون جنيهًا'],
+    [2000, 'ألفا جنيه'],
+    [3105, 'ثلاثة آلاف ومئة وخمسة جنيهات'],
+    [27200, 'سبعة وعشرون ألفًا ومئتا جنيه'],
+    [200000, 'مئتا ألف جنيه'],
+    [1000021, 'مليون وواحد وعشرون جنيهًا'],
+  ];
+  for (const [n, text] of words) expect(inWords(n)).toBe(text);
 });
 
 it('formats and searches Arabic', () => {

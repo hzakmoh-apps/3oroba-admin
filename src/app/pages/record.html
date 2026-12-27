@@ -1,0 +1,121 @@
+<div class="page narrow">
+  <div class="page-title">
+    <div>
+      <h1>تسجيل كمية</h1>
+      <p class="muted">سجّل الكراتين التي دخلت المخزن أو خرجت منه في ثلاث خطوات.</p>
+    </div>
+    <a class="btn" routerLink="/stock">الرصيد الحالي</a>
+  </div>
+
+  @if (store.stock().length) {
+    <form class="card" (submit)="save($event)" novalidate>
+      <fieldset>
+        <legend><span aria-hidden="true">1</span>ماذا حدث؟</legend>
+        <div class="kinds">
+          @for (k of kinds; track k.key) {
+            <label class="option">
+              <input type="radio" [value]="k.key" [formField]="f.kind" />
+              <span
+                ><b>{{ k.label }}</b
+                ><small class="muted">{{ k.info }}</small></span
+              >
+              <app-icon [name]="k.icon" />
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span aria-hidden="true">2</span>أي صنف وأي لون؟</legend>
+        <div class="field">
+          <label for="item">الصنف</label>
+          <select
+            id="item"
+            class="input"
+            [formField]="f.item"
+            [attr.aria-invalid]="f.item().touched() && f.item().invalid()"
+            (change)="itemChanged()"
+          >
+            <option value="">اختر الصنف</option>
+            @for (i of store.data().items; track i.id) {
+              <option [value]="i.id">{{ i.name }}، {{ ltr(i.sizes) }}</option>
+            }
+          </select>
+          <app-error [field]="f.item" />
+        </div>
+        @if (item(); as i) {
+          <div class="field" role="radiogroup" aria-labelledby="color-label">
+            <span class="label" id="color-label">اللون</span>
+            <div class="actions">
+              @for (v of i.variants; track v.color) {
+                <label class="option">
+                  <input type="radio" [value]="v.color" [formField]="f.color" />
+                  <app-color [name]="v.color" />
+                  <small class="muted">الرصيد {{ v.qty }}</small>
+                </label>
+              }
+            </div>
+            <app-error [field]="f.color" />
+          </div>
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend><span aria-hidden="true">3</span>كم كرتونة؟</legend>
+        <div class="two">
+          <div class="field">
+            <label for="qty">{{
+              f.kind().value() === 'adj' ? 'العدد الفعلي في المخزن (كرتونة)' : 'عدد الكراتين'
+            }}</label>
+            <input
+              id="qty"
+              class="input"
+              type="number"
+              inputmode="numeric"
+              [formField]="f.qty"
+              [attr.aria-invalid]="f.qty().touched() && f.qty().invalid()"
+            />
+            <app-error [field]="f.qty" />
+          </div>
+          <div class="field">
+            <label for="note">ملاحظة (اختياري)</label>
+            <input id="note" class="input" type="text" [formField]="f.note" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="result">
+        <div aria-live="polite">
+          @if (variant() && f.qty().valid()) {
+            <p class="muted">رصيد {{ item()!.name }} {{ variant()!.color }}</p>
+            <p class="change">
+              {{ balance() }} <app-icon name="arrow" /><span class="sr-only">يصبح</span>
+              <b>{{ balance() + delta() }}</b>
+              <small class="muted">كرتونة ({{ (balance() + delta()) * pairs }} جوز)</small>
+            </p>
+          } @else {
+            <p class="muted">سيظهر هنا الرصيد قبل الحركة وبعدها.</p>
+          }
+        </div>
+        <button type="submit" class="btn primary">
+          @switch (f.kind().value()) {
+            @case ('in') {
+              حفظ الوارد
+            }
+            @case ('out') {
+              حفظ البيع
+            }
+            @default {
+              حفظ التسوية
+            }
+          }
+        </button>
+      </div>
+    </form>
+  } @else {
+    <section class="card empty">
+      <p>أضف صنفًا أولًا لتسجل كمياته.</p>
+      <a class="btn primary" routerLink="/items/new">إضافة صنف</a>
+    </section>
+  }
+</div>

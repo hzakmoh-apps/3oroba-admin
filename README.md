@@ -1,6 +1,6 @@
 # العروبة: لوحة إدارة الأحذية بالجملة
 
-Arabic admin panel for a wholesale shoe shop: items, categories and attributes, and stock by the carton. This is a front end preview built with Angular. There is no backend yet.
+Arabic admin panel for a wholesale shoe shop: items, categories and attributes, and stock by the carton, and bills that print or save as PDF. This is a front end preview built with Angular. There is no backend yet.
 
 **Live preview:** https://hzakmoh-apps.github.io/3oroba-admin/ (sign in with any username and password)
 

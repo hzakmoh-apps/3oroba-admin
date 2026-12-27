@@ -1,0 +1,188 @@
+.shop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.shop .input {
+  width: 200px;
+}
+.desk {
+  overflow-x: auto;
+  padding: 24px;
+  border-radius: 12px;
+  background: #ececef;
+}
+/* A4 without its margins. The classic look is copied from the shop's old printed bill. */
+.sheet {
+  box-sizing: content-box;
+  width: 190mm;
+  min-height: 240mm;
+  margin: 0 auto;
+  padding: 10mm;
+  background: #fff;
+  color: #000;
+  font:
+    700 15px/1.4 Arial,
+    Tahoma,
+    sans-serif;
+}
+.head {
+  position: relative;
+  height: 162px;
+  border: 2.5px solid #000;
+  border-radius: 7px;
+}
+.head > * {
+  position: absolute;
+}
+.shop-name {
+  right: 4px;
+  top: 10px;
+  font-size: 23px;
+}
+.shop-phone {
+  right: 8px;
+  top: 80px;
+}
+.head img {
+  left: 305px;
+  top: 4px;
+}
+.latin {
+  left: 16px;
+  top: 14px;
+  font-size: 17px;
+}
+.copy {
+  left: 306px;
+  top: 97px;
+  font-size: 17px;
+}
+.kind {
+  left: 156px;
+  top: 108px;
+  font-size: 17px;
+}
+.number {
+  right: 140px;
+  top: 128px;
+  font-size: 19px;
+}
+.info {
+  display: grid;
+  grid-template-columns: 61% 39%;
+  row-gap: 13px;
+  padding: 14px 8px 10px;
+}
+.info :is(span, bdi) {
+  margin-inline-start: 10px;
+}
+.info .last {
+  margin-inline-start: -106px;
+}
+table {
+  border: 2px solid #000;
+  table-layout: fixed;
+}
+th,
+td,
+tbody tr:last-child > td {
+  border: 1.5px solid #000;
+}
+th,
+td {
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+thead th {
+  height: 38px;
+  padding: 1px 4px;
+  color: #000;
+  background: #e0e0e0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+th.name {
+  width: 39%;
+}
+.unit,
+td.name,
+.code {
+  font-weight: 400;
+}
+.unit {
+  font-size: 13px;
+}
+tbody tr:hover {
+  background: none;
+}
+tr,
+.end {
+  break-inside: avoid;
+}
+.sums {
+  display: grid;
+  grid-template-columns: 41% 1fr 246px;
+  gap: 12px 0;
+  align-items: center;
+  padding: 18px 12px 24px 8px;
+}
+.total,
+.tax {
+  grid-row: 1;
+}
+.count {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.count span {
+  box-sizing: border-box;
+  width: 98px;
+  border: 2px solid #000;
+  text-align: center;
+  font-size: 14px;
+}
+.count:nth-of-type(3) {
+  grid-row: 1;
+}
+.words {
+  grid-column: 1 / -1;
+}
+.words span {
+  margin-inline-start: 24px;
+}
+.account {
+  display: grid;
+  grid-template-columns: 40% 36% 24%;
+  padding: 7px 4px;
+  border: 2px solid #000;
+  background: #e0e0e0;
+  font-size: 16px;
+}
+.sign {
+  display: grid;
+  grid-template-columns: 66% 1fr;
+  padding: 8px 28px;
+}
+.head,
+thead th,
+.account {
+  print-color-adjust: exact;
+}
+@media print {
+  .desk {
+    overflow: visible;
+    padding: 0;
+    background: none;
+  }
+  .sheet {
+    min-height: 0;
+    padding: 0;
+  }
+}

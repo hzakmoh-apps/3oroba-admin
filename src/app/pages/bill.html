@@ -1,0 +1,146 @@
+@if (bill(); as b) {
+  <div class="page">
+    <div class="page-title no-print">
+      <div>
+        <h1>فاتورة رقم {{ b.no }}</h1>
+        <p class="muted">لحفظها كملف، اضغط الزر ثم اختر «حفظ بتنسيق PDF» بدل الطابعة.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" routerLink="/bills/new">فاتورة جديدة</a>
+        <button type="button" class="btn primary" (click)="print()">
+          <app-icon name="print" />طباعة أو حفظ PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="shop no-print">
+      <label class="label" for="shop-phone">تليفون المحل على الفواتير</label>
+      <input
+        #phone
+        id="shop-phone"
+        class="input"
+        type="tel"
+        dir="ltr"
+        [value]="store.data().phone"
+        (change)="store.savePhone(phone.value.trim())"
+      />
+    </div>
+
+    <div class="desk" tabindex="0" role="region" aria-label="شكل الفاتورة عند الطباعة">
+      <article class="sheet">
+        <div class="head">
+          <b class="shop-name">شركة العروبة لتجارة الأحذية</b>
+          <p class="shop-phone">
+            رقم التليفون <bdi dir="ltr">{{ store.data().phone }}</bdi>
+          </p>
+          <img src="bill-plate.png" alt="العروبة" width="122" height="88" />
+          <b class="latin" dir="ltr">Oroba</b>
+          <b class="copy">نسخة</b>
+          <b class="kind">بيع عادى</b>
+          <b class="number">فاتورة مبيعات رقم &nbsp; {{ b.no }}</b>
+        </div>
+
+        <div class="info">
+          <p>
+            تحريرا في : <bdi dir="ltr">{{ b.at | date: 'yyyy/MM/dd hh:mm a' : '' : 'en-US' }}</bdi>
+          </p>
+          <p>
+            الكود / <span>{{ b.code }}</span>
+          </p>
+          <p>
+            المطلوب من السيد / <span>{{ b.customer }}</span>
+          </p>
+          <p>
+            التليفون / <bdi dir="ltr">{{ b.phone }}</bdi>
+          </p>
+          <p>
+            العنوان / <span>{{ b.address }}</span>
+          </p>
+          <p>
+            الموبايل / <bdi dir="ltr">{{ b.mobile }}</bdi>
+          </p>
+          <p>
+            اسم المندوب / <span>{{ b.seller }}</span>
+          </p>
+          <p>
+            الرصيد السابق / <bdi dir="ltr">{{ num(b.previous) }}</bdi>
+          </p>
+          <p>
+            تاريخ اخر سداد /
+            <bdi dir="ltr">{{ b.lastPaidAt | date: 'yyyy/MM/dd' : '' : 'en-US' }}</bdi>
+          </p>
+          <p class="last">
+            مبلغ السداد / <span>{{ num(b.lastPaid) }}</span>
+          </p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">الكود</th>
+              <th scope="col" class="name">إسم الصنف</th>
+              <th scope="col">الوحدة</th>
+              <th scope="col">الكمية</th>
+              <th scope="col">سعر الوحدة</th>
+              <th scope="col">نسبة الخصم</th>
+              <th scope="col">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of b.lines; track $index) {
+              <tr>
+                <td class="code">{{ code(l.itemId) }}</td>
+                <td class="name">{{ l.name }}</td>
+                <td class="unit">كرتونة</td>
+                <td>{{ l.qty }}</td>
+                <td>{{ l.price }}</td>
+                <td>{{ l.discount }}</td>
+                <td>{{ l.total }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <div class="end">
+          <div class="sums">
+            <p class="total">
+              إجمالى الفاتورة / <span>{{ num(b.total) }}</span>
+            </p>
+            <p class="tax">ضريبة القيمة المضافة / <span>0</span></p>
+            <p class="count">
+              عدد كميات الفاتورة / <span>{{ qty() }}</span>
+            </p>
+            <p class="count">
+              عدد الاصناف / <span>{{ b.lines.length }}</span>
+            </p>
+            <p class="words">
+              تفقيط الفاتورة / <span>فقط {{ inWords(b.total) }} لا غير</span>
+            </p>
+          </div>
+          <div class="account">
+            <p>
+              اجمالى الحساب / <bdi dir="ltr">{{ b.previous + b.total }}</bdi>
+            </p>
+            <p>
+              المدفوع / <span>{{ b.paid }}</span>
+            </p>
+            <p>
+              الباقى / <bdi dir="ltr">{{ balanceOf(b) }}</bdi>
+            </p>
+          </div>
+          <div class="sign">
+            <p>
+              الكاشير / <bdi>{{ b.cashier }}</bdi>
+            </p>
+            <p>الحسابات</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+} @else {
+  <div class="page">
+    <h1>هذه الفاتورة غير موجودة</h1>
+    <p><a class="btn" routerLink="/bills">العودة إلى الفواتير</a></p>
+  </div>
+}

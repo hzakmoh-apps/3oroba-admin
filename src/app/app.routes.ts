@@ -41,8 +41,34 @@ export const routes: Routes = [
       },
       {
         path: 'stock',
-        title: 'المخزون | العروبة',
+        title: 'الرصيد الحالي | العروبة',
         loadComponent: () => import('./pages/stock').then((m) => m.Stock),
+      },
+      {
+        path: 'stock/record',
+        title: 'تسجيل كمية | العروبة',
+        loadComponent: () => import('./pages/record').then((m) => m.Record),
+      },
+      {
+        path: 'stock/history',
+        title: 'سجل الحركات | العروبة',
+        loadComponent: () => import('./pages/history').then((m) => m.History),
+      },
+      {
+        path: 'bills',
+        title: 'الفواتير | العروبة',
+        loadComponent: () => import('./pages/bills').then((m) => m.Bills),
+      },
+      {
+        path: 'bills/new',
+        title: 'فاتورة جديدة | العروبة',
+        loadComponent: () => import('./pages/bill-form').then((m) => m.BillForm),
+      },
+      {
+        path: 'bills/:no',
+        // The browser offers the title as the name of the PDF file.
+        title: (route) => `فاتورة ${route.params['no']} | العروبة`,
+        loadComponent: () => import('./pages/bill').then((m) => m.BillPage),
       },
     ],
   },
