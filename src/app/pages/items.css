@@ -38,12 +38,11 @@
   font-size: 18px;
 }
 .row-actions {
-  display: flex;
+  display: inline-flex;
   gap: 4px;
 }
-th,
-td {
-  padding-inline: 12px;
+.with-shoe {
+  white-space: nowrap;
 }
 @media (max-width: 767px) {
   .toggle {
@@ -54,13 +53,5 @@ td {
   }
   .filters:not(.open) .field:not(.search) {
     display: none;
-  }
-}
-@media (min-width: 768px) and (max-width: 1199px) {
-  .card {
-    overflow-x: auto;
-  }
-  table {
-    min-width: 900px;
   }
 }

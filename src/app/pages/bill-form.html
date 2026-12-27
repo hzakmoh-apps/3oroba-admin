@@ -7,8 +7,8 @@
     <a class="btn" routerLink="/bills">إلغاء</a>
   </div>
 
-  <div class="cols">
-    <div class="page wide">
+  <div class="split">
+    <div class="page">
       <section class="card">
         <div class="card-head"><h2>العميل</h2></div>
         <div class="card-body">
@@ -36,7 +36,7 @@
               عميل سابق، كوده {{ c.code }}، والباقي عليه {{ money(c.balance) }}.
             </p>
           }
-          <div class="grid">
+          <div class="fields">
             <div class="field">
               <label for="mobile">الموبايل (اختياري)</label>
               <input id="mobile" class="input" type="tel" dir="ltr" [formField]="f.mobile" />
@@ -130,7 +130,7 @@
       </section>
     </div>
 
-    <section class="card pay">
+    <section class="card side pay">
       <div class="card-head"><h2>الحساب</h2></div>
       <div class="card-body">
         <div class="field">

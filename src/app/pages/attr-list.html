@@ -60,7 +60,7 @@
         <tr>
           <th scope="col">{{ one() }}</th>
           <th scope="col">مستخدم في</th>
-          <th scope="col">إجراءات</th>
+          <th scope="col" class="to-end">إجراءات</th>
         </tr>
       </thead>
       <tbody>
@@ -74,7 +74,7 @@
               }
             </th>
             <td [class.muted]="!a.uses">{{ a.uses ? itemsCount(a.uses) : 'غير مستخدم' }}</td>
-            <td>
+            <td class="to-end">
               <span class="row-actions">
                 <button
                   type="button"

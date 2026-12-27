@@ -93,7 +93,7 @@ const range = (from: number) => `${from}–${from + PAIRS - 1}`;
         <h1>الفئات والخصائص</h1>
         <p class="muted">القوائم التي تختار منها عند إضافة صنف. لا يمكن حذف ما هو مستخدم في صنف.</p>
       </div>
-      <div class="cols">
+      <div class="halves">
         <div class="page">
           <app-attr-list kind="categories" title="الفئات" one="الفئة" add="إضافة فئة" />
           <app-attr-list kind="sizes" title="المقاسات" one="المقاسات" add="إضافة مقاسات" />

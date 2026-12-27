@@ -1,10 +1,5 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.two {
-  grid-column: span 2;
+.split {
+  align-items: stretch;
 }
 .segments button {
   min-width: 76px;
@@ -136,22 +131,19 @@ h3 {
   margin-top: 5px;
 }
 
-@media (max-width: 1199px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
 @media (max-width: 767px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
+  .split {
     gap: 16px;
-  }
-  .two {
-    grid-column: auto;
   }
   .actions {
     width: 100%;
-    justify-content: space-between;
+  }
+  .actions > * {
+    flex: 1;
+  }
+  .actions .segments {
+    flex-basis: 100%;
+    box-sizing: border-box;
   }
   .rows li {
     padding-inline: 16px;

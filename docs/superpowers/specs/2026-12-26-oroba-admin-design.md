@@ -34,6 +34,9 @@ Real accounts, roles, a customers page, payments without a bill, several people 
 
 The admin pages follow Metronic's own shoe store demo (https://keenthemes.com/metronic/concepts/vite/store-inventory): a light sidebar with groups that open and a fold button, a top bar with the page path, search and the low stock bell, white bordered cards, soft state labels, and tables with a product picture in each row. The first redesign drew stock as piles of cartons; it was dropped because it did not look modern or like Metronic. The carton artwork stays on the login page only.
 
+- One frame: every page and the top bar share the same edges, 1440px at most (`--frame`, `--gutter`). No page sets its own width.
+- Two columns, one pattern (`.split`): the work, and a 360px panel for its summary and main button. It becomes one column under 1200px.
+- White cards on a light grey page.
 - Sales chart: cartons sold per day for 7 or 30 days, compared with the same number of days before when there were sales then. Time runs right to left.
 - States: green available, yellow low, red sold out, always with a word or number.
 - The chart is our own small SVG component, so there is no chart library to load.

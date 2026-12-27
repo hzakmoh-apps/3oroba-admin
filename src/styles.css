@@ -11,10 +11,18 @@
   --blue-dark: #1152c4;
   --soft: #edf4ff;
   --navy: #10224a;
-  --bg: #fff;
+  --bg: #f5f6f8;
+  /* Every page and the top bar share these edges. */
+  --frame: 1440px;
+  --gutter: max(clamp(16px, 3vw, 32px), (100% - var(--frame)) / 2);
   --danger: #b42318;
   --low: #854d0e;
   --low-soft: #fef3c7;
+}
+html {
+  /* Long and short pages keep the same width. */
+  scrollbar-gutter: stable;
+  background: #fff;
 }
 ::selection {
   background: #cfe2ff;
@@ -36,8 +44,8 @@ body {
 h1 {
   margin: 0;
   text-wrap: balance;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.4;
 }
 h2 {
@@ -122,18 +130,43 @@ small {
   flex-direction: column;
   gap: 18px;
 }
-.cols {
-  display: flex;
-  flex-wrap: wrap;
+/* the work on one side, its summary in a panel on the other */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 24px;
-  align-items: flex-start;
+  align-items: start;
 }
-.cols > * {
-  flex: 1 1 320px;
-  min-width: 0;
+.halves,
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
 }
-.cols > .wide {
-  flex: 2 1 480px;
+.fields {
+  gap: 18px;
+}
+@media (min-width: 1200px) {
+  .split > .side {
+    position: sticky;
+    top: 94px;
+  }
+}
+@media (max-width: 1199px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1199px) {
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .empty {
   padding: 24px 20px;
@@ -470,6 +503,28 @@ thead th {
 tbody tr:last-child > * {
   border-bottom: 0;
 }
+/* The text starts and ends in line with the card's title. */
+tr > :first-child {
+  padding-inline-start: 20px;
+}
+tr > :last-child {
+  padding-inline-end: 20px;
+}
+.to-end {
+  text-align: end;
+}
+@media (max-width: 1199px) {
+  th,
+  td {
+    padding-inline: 9px;
+  }
+}
+/* Between phone and desktop a wide table scrolls inside its own card. */
+@media (min-width: 768px) and (max-width: 1365px) {
+  .card:has(> table) {
+    overflow-x: auto;
+  }
+}
 .with-shoe {
   display: flex;
   align-items: center;
@@ -507,6 +562,9 @@ tbody tr:last-child > * {
     padding: 0;
     border: 0;
     min-width: 0;
+  }
+  .stack .to-end {
+    text-align: start;
   }
   .stack tbody th,
   .stack .full {
